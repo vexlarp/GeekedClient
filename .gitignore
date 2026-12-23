@@ -1,0 +1,43 @@
+# Gradle, Fabric and development worlds
+.gradle/
+build/
+run/
+runs/
+out/
+logs/
+config/
+crash-reports/
+screenshots/
+*.log
+*.hprof
+*.jfr
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# Per-machine settings
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db
+local.properties
+.env
+.env.*
+*.pem
+*.p12
+*.key
+*.jks
+*.keystore
+*.lrc
+*.zip
+PRIVATE-README.txt
+
+# Local media overrides
+/src/main/resources/assets/geeked/sounds/griddy.ogg
+/src/main/resources/assets/geeked/sounds/laugh_it_up.ogg
+/src/main/resources/assets/geeked/sounds/take_the_l.ogg
+/src/main/resources/assets/geeked/textures/gui/music/spotify.png

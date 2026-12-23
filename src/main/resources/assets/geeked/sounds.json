@@ -1,0 +1,187 @@
+{
+  "ui.click": {
+    "sounds": [
+      "geeked:click"
+    ]
+  },
+  "ui.hover": {
+    "sounds": [
+      "geeked:hover"
+    ]
+  },
+  "ui.on": {
+    "sounds": [
+      "geeked:on"
+    ]
+  },
+  "ui.off": {
+    "sounds": [
+      "geeked:off"
+    ]
+  },
+  "ui.open": {
+    "sounds": [
+      "geeked:open"
+    ]
+  },
+  "emote.take_the_l": {
+    "sounds": [
+      {
+        "name": "geeked:take_the_l",
+        "stream": true
+      }
+    ]
+  },
+  "emote.griddy": {
+    "sounds": [
+      {
+        "name": "geeked:griddy",
+        "stream": true
+      }
+    ]
+  },
+  "emote.laugh_it_up": {
+    "sounds": [
+      {
+        "name": "geeked:laugh_it_up",
+        "stream": true
+      }
+    ]
+  },
+  "inspect.draw": {
+    "sounds": [
+      {
+        "name": "geeked:inspect/draw",
+        "preload": true
+      }
+    ]
+  },
+  "inspect.edge_turn": {
+    "sounds": [
+      {
+        "name": "geeked:inspect/edge_turn",
+        "preload": true
+      }
+    ]
+  },
+  "inspect.flick": {
+    "sounds": [
+      {
+        "name": "geeked:inspect/flick",
+        "preload": true
+      }
+    ]
+  },
+  "inspect.fold": {
+    "sounds": [
+      {
+        "name": "geeked:inspect/fold",
+        "preload": true
+      }
+    ]
+  },
+  "inspect.grip": {
+    "sounds": [
+      {
+        "name": "geeked:inspect/grip",
+        "preload": true
+      }
+    ]
+  },
+  "inspect.guard": {
+    "sounds": [
+      {
+        "name": "geeked:inspect/guard",
+        "preload": true
+      }
+    ]
+  },
+  "inspect.guard_stop": {
+    "sounds": [
+      {
+        "name": "geeked:inspect/guard_stop",
+        "preload": true
+      }
+    ]
+  },
+  "inspect.hinge": {
+    "sounds": [
+      {
+        "name": "geeked:inspect/hinge",
+        "preload": true
+      }
+    ]
+  },
+  "inspect.latch": {
+    "sounds": [
+      {
+        "name": "geeked:inspect/latch",
+        "preload": true
+      }
+    ]
+  },
+  "inspect.open": {
+    "sounds": [
+      {
+        "name": "geeked:inspect/open",
+        "preload": true
+      }
+    ]
+  },
+  "inspect.return": {
+    "sounds": [
+      {
+        "name": "geeked:inspect/return",
+        "preload": true
+      }
+    ]
+  },
+  "inspect.ring_catch": {
+    "sounds": [
+      {
+        "name": "geeked:inspect/ring_catch",
+        "preload": true
+      }
+    ]
+  },
+  "inspect.ring_release": {
+    "sounds": [
+      {
+        "name": "geeked:inspect/ring_release",
+        "preload": true
+      }
+    ]
+  },
+  "inspect.roll": {
+    "sounds": [
+      {
+        "name": "geeked:inspect/roll",
+        "preload": true
+      }
+    ]
+  },
+  "inspect.slash": {
+    "sounds": [
+      {
+        "name": "geeked:inspect/slash",
+        "preload": true
+      }
+    ]
+  },
+  "inspect.spin": {
+    "sounds": [
+      {
+        "name": "geeked:inspect/spin",
+        "preload": true
+      }
+    ]
+  },
+  "inspect.thrust": {
+    "sounds": [
+      {
+        "name": "geeked:inspect/thrust",
+        "preload": true
+      }
+    ]
+  }
+}

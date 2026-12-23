@@ -1,0 +1,42 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "org.geek.geeked.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ScreenMixin",
+    "SurvivalHudMixin",
+    "HitEmitterMixin",
+    "HitBurstMixin",
+    "FontLayerMixin",
+    "FontAtlasMixin",
+    "FontShadowMixin",
+    "InspectKeyMixin",
+    "InspectRenderMixin",
+    "SplashOverlayMixin",
+    "ProgressScreenAccessor",
+    "ConnectScreenAccessor",
+    "LevelLoadingScreenAccessor",
+    "SkyRenderingMixin",
+    "SkyFovAccessor",
+    "WorldRendererMixin",
+    "FogRendererMixin",
+    "WingEquipmentMixin",
+    "EmotePoseMixin",
+    "EmoteJointMixin",
+    "EmoteHandMixin",
+    "EmoteRotationMixin",
+    "SliderMixin",
+    "GlassWidgetMixin",
+    "CrosshairMixin",
+    "LightmapMixin",
+    "PostEffectAccessor",
+    "MotionBlurMixin",
+    "StreamFpsMixin",
+    "OutlineMixin",
+    "OutlineColorMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

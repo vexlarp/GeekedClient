@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "geeked",
+  "version": "${version}",
+  "name": "GeekedClient",
+  "icon": "assets/geeked/icon.png",
+  "description": "GeekedClient: custom menu, sky, wings, halos, floating relics, emotes and a Spotify HUD.",
+  "authors": [
+    "GeekedClient contributors"
+  ],
+  "contact": {
+    "sources": "https://github.com/darkevics/Geeked"
+  },
+  "license": "MIT",
+  "environment": "client",
+  "mixins": [
+    "geeked.mixins.json"
+  ],
+  "entrypoints": {
+    "client": [
+      "org.geek.geeked.client.GeekedClient",
+      "org.geek.geeked.client.wings.WingsClient",
+      "org.geek.geeked.client.Emotes",
+      "org.geek.geeked.client.halo.HaloClient",
+      "org.geek.geeked.client.clean.CleanClient",
+      "org.geek.geeked.client.relic.RelicClient"
+    ],
+    "main": [
+      "org.geek.geeked.Geeked"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "fabric": "*",
+    "minecraft": "1.21.11"
+  }
+}

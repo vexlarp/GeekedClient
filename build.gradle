@@ -1,0 +1,89 @@
+plugins {
+    id 'fabric-loom' version '1.14.10'
+}
+
+version = project.mod_version
+group = 'org.geek'
+
+base {
+    archivesName = 'GeekedClient'
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+}
+
+def addNotices = { task ->
+    task.from('LICENSE') { rename { 'LICENSE_Geeked' } }
+    task.from('LICENSES/Poppins-OFL.txt') { into 'META-INF/licenses' }
+    task.from('THIRD_PARTY.md') { into 'META-INF' }
+}
+
+processResources {
+    inputs.property 'version', project.version
+    addNotices(delegate)
+
+    // Public builds use a silent cue and the Geeked badge. Local replacements
+    // use the ordinary resource paths and stay out of version control.
+    ['griddy', 'laugh_it_up', 'take_the_l'].each { sound ->
+        if (!file("src/main/resources/assets/geeked/sounds/${sound}.ogg").isFile()) {
+            from('src/fallback/silence.ogg') {
+                into 'assets/geeked/sounds'
+                rename { "${sound}.ogg" }
+            }
+        }
+    }
+    if (!file('src/main/resources/assets/geeked/textures/gui/music/spotify.png').isFile()) {
+        from('src/main/resources/assets/geeked/textures/gui/logo.png') {
+            into 'assets/geeked/textures/gui/music'
+            rename { 'spotify.png' }
+        }
+    }
+
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+}
+
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+tasks.named('sourcesJar') { addNotices(delegate) }
+
+sourceSets {
+    verification {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+}
+
+tasks.register('verifyLyrics', JavaExec) {
+    group = 'verification'
+    description = 'Checks the Spotify clock, timed cues and the 3D colour cache offline.'
+    dependsOn verificationClasses
+    classpath = sourceSets.verification.runtimeClasspath
+    mainClass = 'org.geek.geeked.client.spotify.LyricChecks'
+}
+
+check.dependsOn verifyLyrics
+
+tasks.register('verifyUiScale', JavaExec) {
+    group = 'verification'
+    description = 'Checks the fixed pixel size and mouse mapping across GUI scales.'
+    dependsOn verificationClasses
+    classpath = sourceSets.verification.runtimeClasspath
+    mainClass = 'org.geek.geeked.client.gui.ScaleChecks'
+}
+
+check.dependsOn verifyUiScale
