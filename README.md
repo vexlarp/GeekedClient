@@ -7,7 +7,7 @@ A client-side Fabric mod for **Minecraft Java 1.21.11**. Customize the HUD, brin
 ## Install
 
 1. Set up Minecraft 1.21.11 with Java 21, Fabric Loader 0.19.5 or later, and Fabric API for 1.21.11.
-2. Place `GeekedClient-1.16.0.jar` in your instance’s `mods` folder. Keep only one version of GeekedClient installed. You can [build the JAR from source](#build-from-source).
+2. Download the latest [GeekedClient JAR from Releases](https://github.com/vexlarp/GeekedClient/releases/latest) and place it in your instance’s `mods` folder. Keep only one version of GeekedClient installed. You can also [build the JAR from source](#build-from-source).
 3. Start the Fabric profile. Press **Right Shift** to open the menu. Left-click a module to toggle it or right-click to configure it. Press **B** for emotes.
 
 ## Try it in game
