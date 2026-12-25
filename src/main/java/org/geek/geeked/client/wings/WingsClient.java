@@ -8,9 +8,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRenderEven
 import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
 import net.minecraft.client.render.entity.PlayerEntityRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
-import net.minecraft.client.render.RenderLayers;
 import net.minecraft.entity.EntityType;
-import net.minecraft.util.Identifier;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.entity.feature.FeatureRenderer;
 import net.minecraft.entity.EntityPose;
@@ -75,7 +73,6 @@ public final class WingsClient implements ClientModInitializer {
    }
 
    private static final class WingLayer extends FeatureRenderer<PlayerEntityRenderState, PlayerEntityModel> {
-      private static final Identifier WHITE = Identifier.of("geeked", "textures/entity/wing.png");
       private float lastAge;
       private double phase;
       WingLayer(PlayerEntityRenderer<?> var1) {
@@ -97,7 +94,6 @@ public final class WingsClient implements ClientModInitializer {
             float var10 = preview ? 0 : before + (vertical-before)*var9;
             float var11 = preview ? 0 : oldSpeed + (speed-oldSpeed)*var9;
             float var12 = GeekedConfig.wingSize * (preview?1:Emotes.fold(var4));
-            int[] var13 = WingMesh.colours();
             int var14 = LivingEntityRenderer.getOverlay(var4, 0.0F);
             boolean var15 = var4.isGliding || var4.isSwimming;
             var1.push();
@@ -109,8 +105,8 @@ public final class WingsClient implements ClientModInitializer {
                var1.scale(0.0625F, 0.0625F, 0.0625F);
                var2.submitCustom(
                   var1,
-                  RenderLayers.entitySolid(WHITE),
-                  (var9x, var10xx) -> WingMesh.draw(var9x, var10xx, var3, var14, var13, var7, var15, var10, var11, var12)
+                  WingMesh.LAYER,
+                  (var9x, var10xx) -> WingMesh.draw(var9x, var3, var14, var7, var15, var10, var11, var12)
                );
             } finally {
                var1.pop();
