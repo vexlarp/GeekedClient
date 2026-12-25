@@ -22,6 +22,8 @@ import net.minecraft.text.Text;
 import net.minecraft.util.math.Vec3d;
 import org.geek.geeked.client.GeekedGfx;
 import org.geek.geeked.client.gui.GlassScreen;
+import org.geek.geeked.client.gui.MenuIcons;
+import org.geek.geeked.client.gui.OutlineLook;
 
 public final class CleanHud {
    private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
@@ -54,6 +56,7 @@ public final class CleanHud {
    private static long edgeAt;
    private static float edgeStrength;
    private static float lastHp = -1.0F;
+   private static float lastHearts;
    private static LivingEntity target;
    private static long targetAt;
    private static long comboAt;
@@ -71,6 +74,8 @@ public final class CleanHud {
    private static int lastBz;
    private static String speedText = "0.0 b/s";
    private static final Set<String> CHIPS = Set.of("fps", "ping", "coords", "speed", "cps", "combo", "reach");
+   private static final Map<String, String> ICONS = Map.of("fps", "FPS", "ping", "Ping", "coords", "Coordinates",
+      "speed", "Speed", "cps", "CPS", "combo", "Combo", "reach", "Reach");
    private static final String[] IDS = new String[8];
    private static final Label[] LBL = new Label[8];
    private static final String[] VAL = new String[8];
@@ -189,12 +194,15 @@ public final class CleanHud {
          return;
       }
       float hp = p.getHealth() + p.getAbsorptionAmount();
-      if (lastHp >= 0.0F && hp < lastHp - 0.01F) {
+      // Golden hearts that simply run out are not a hit.
+      boolean hurt = p.getHealth() < lastHearts - 0.01F || p.hurtTime > 0;
+      if (lastHp >= 0.0F && hp < lastHp - 0.01F && hurt) {
          edgeAt = System.nanoTime();
          edgeStrength = Math.min(1.0F, 0.35F + (lastHp - hp) / 10.0F);
          combo = 0;
       }
       lastHp = hp;
+      lastHearts = p.getHealth();
       if (combo > 0 && System.nanoTime() - comboAt > COMBO_NS) {
          combo = 0;
       }
@@ -227,8 +235,8 @@ public final class CleanHud {
          }
       }
       if (CleanConfig.on("speed")) {
-         Vec3d v = p.getVelocity();
-         double bps = Math.sqrt(v.x * v.x + v.z * v.z) * 20.0;
+         // How far the player really moved. The stored velocity already has friction taken off.
+         double bps = Math.hypot(p.getX() - p.lastX, p.getZ() - p.lastZ) * 20.0;
          speedText = (Math.round(bps * 10.0) / 10.0) + " b/s";
       }
       if (target != null && (target.isRemoved() || !target.isAlive())) {
@@ -263,7 +271,18 @@ public final class CleanHud {
             targetBar(context, sw, sh);
          }
       }
-      Payments.render(context, sw, 26);
+      Payments.render(context, sw, toastTop(sw));
+   }
+
+   /** Pay pop-ups start below any HUD already sitting in the top right corner. */
+   private static int toastTop(int sw) {
+      float top = 26;
+      if (CleanConfig.hudCount > 0) {
+         for (float[] b : HudEditor.boxes().values()) {
+            if (b[0] + b[2] > sw - 130 && b[1] < top + 17 && b[1] + b[3] > top) top = b[1] + b[3] + 4;
+         }
+      }
+      return Math.round(top);
    }
 
    /** Called for every frame the game really draws. Twice a second the count becomes the number on screen. */
@@ -393,23 +412,28 @@ public final class CleanHud {
 
    private static void bar(DrawContext context, TextRenderer tr, String key, int n, int slot, int sw, int sh) {
       float minW = n > 1 ? 40.0F : 54.0F;
-      float h = 15.0F;
+      boolean outline = OutlineLook.on();
+      float h = outline ? 17.0F : 15.0F, pad = outline ? 25.0F : 12.0F;
       float total = 0.0F;
       for (int k = 0; k < n; k++) {
          int i = PICK[k];
          LBL[i].of(tr, VAL[i]);
-         total += Math.max(minW, LBL[i].width + 12.0F);
+         total += Math.max(minW, LBL[i].width + pad);
       }
       int x = HudEditor.x(key, Math.round(sw - total - 6.0F), total, sw);
-      int y = HudEditor.y(key, 6 + slot * 17, h, sh);
-      org.geek.geeked.client.gui.LiquidGlass.panel(context, x, y, total, h, 4.0F, PANEL);
+      int y = HudEditor.y(key, 6 + slot * (outline ? 20 : 17), h, sh);
+      org.geek.geeked.client.gui.LiquidGlass.panel(context, x, y, total, h, outline ? 6.0F : 4.0F, outline ? -1 : PANEL);
       float offset = 0.0F;
       for (int k = 0; k < n; k++) {
          int i = PICK[k];
          Label label = LBL[i];
-         float segW = Math.max(minW, label.width + 12.0F);
+         float segW = Math.max(minW, label.width + pad);
          float sx = x + offset;
-         GeekedGfx.drawTextF(context, tr, label.of(tr, VAL[i]), sx + (segW - label.width) / 2.0F, GeekedGfx.textY(y + h / 2.0F, 6.0F), TEXT);
+         float shift = outline ? 6.0F : 0.0F;
+         if (outline) {
+            MenuIcons.tinted(context, ICONS.getOrDefault(IDS[i], ""), Math.round(sx + (segW - label.width) / 2.0F - 3.0F), Math.round(y + h / 2.0F), 9, OutlineLook.accent());
+         }
+         GeekedGfx.drawTextF(context, tr, label.of(tr, VAL[i]), sx + (segW - label.width) / 2.0F + shift, GeekedGfx.textY(y + h / 2.0F, 6.0F), TEXT);
          if (k < n - 1) {
             GeekedGfx.roundedRect(context, sx + segW - 0.5F, y + 3.0F, 1.0F, h - 6.0F, 0.0F, 0x30FFFFFF);
          }
@@ -531,22 +555,31 @@ public final class CleanHud {
    }
 
    private static void key(DrawContext context, TextRenderer tr, int index, float x, float y, float w, float h, float glow) {
-      if(org.geek.geeked.client.gui.LiquidGlass.enabled()) {
+      if(org.geek.geeked.client.gui.LiquidGlass.styled()) {
          org.geek.geeked.client.gui.LiquidGlass.panel(context,x,y,w,h,5,0xf00d0a13);
          if(glow>.01f)org.geek.geeked.client.gui.LiquidGlass.bubble(context,x,y,w,h,org.geek.geeked.client.MenuConfig.accentRgb,glow,true);
       }else GeekedGfx.roundedRect(context, x, y, w, h, 4.0F, GeekedGfx.blend(PANEL, 0xE6F2EEFA, glow));
       if (index >= 0) {
          Label label = KEY_LABELS[index];
          Text text = label.of(tr, KEY_NAMES[index]);
-         GeekedGfx.drawTextF(context, tr, text, x + (w - label.width) / 2.0F, GeekedGfx.textY(y + h / 2.0F, 6.0F), (org.geek.geeked.client.gui.LiquidGlass.enabled()?-1:GeekedGfx.blend(TEXT, 0xFF0D0A13, glow)));
+         GeekedGfx.drawTextF(context, tr, text, x + (w - label.width) / 2.0F, GeekedGfx.textY(y + h / 2.0F, 6.0F), (org.geek.geeked.client.gui.LiquidGlass.styled()?-1:GeekedGfx.blend(TEXT, 0xFF0D0A13, glow)));
       }
    }
 
    private static void armor(DrawContext context, MinecraftClient client, int sw, int sh) {
-      int x = HudEditor.x("armor", 6, 76.0F, sw);
-      int y = HudEditor.y("armor", 6, 18.0F, sh);
-      HudEditor.box("armor", x, y, 76.0F, 18.0F);
+      boolean outline = OutlineLook.on();
+      float w = outline ? 79.0F : 76.0F, h = outline ? 22.0F : 18.0F;
+      int x = HudEditor.x("armor", 6, w, sw);
+      int y = HudEditor.y("armor", 6, h, sh);
+      HudEditor.box("armor", x, y, w, h);
       long now = System.nanoTime();
+      if (outline) {
+         int worn = 0;
+         for (EquipmentSlot slot : ARMOR) if (!client.player.getEquippedStack(slot).isEmpty()) worn++;
+         if (worn > 0) org.geek.geeked.client.gui.LiquidGlass.panel(context, x, y, worn * 19 + 3, 22, 6, -1);
+         x += 3;
+         y += 2;
+      }
       for (int i = 0; i < 4; i++) {
          ItemStack stack = client.player.getEquippedStack(ARMOR[i]);
          if (stack.isEmpty()) {
