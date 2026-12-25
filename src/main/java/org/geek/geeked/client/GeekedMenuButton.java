@@ -73,7 +73,7 @@ public class GeekedMenuButton extends PressableWidget {
          context.getMatrices().translate(-cx, -cy);
          float glowStrength = (this.primary ? 0.38F : 0.0F) + this.hover * (this.primary ? 0.62F : 0.9F);
          GeekedGfx.glowEllipse(context, x - 26.0F, y - 20.0F, w + 52.0F, h + 40.0F, 9133302, alpha * glowStrength * 0.5F);
-         if (org.geek.geeked.client.gui.LiquidGlass.enabled()) {
+         if (org.geek.geeked.client.gui.LiquidGlass.styled()) {
             int tint=this.primary?MenuConfig.accentRgb:GeekedGfx.blend(0xff656086,0xffeeeaff,hover);
             org.geek.geeked.client.gui.LiquidGlass.bubble(context,x,y,w,h,tint,alpha,this.primary);
          } else if (this.primary) {

@@ -64,7 +64,7 @@ public class GeekedSettingsButton extends PressableWidget {
       float x = this.getX();
       float y = this.getY();
       int back = GeekedGfx.blend(0xED211A36, 0xFF483270, this.hover);
-      if (LiquidGlass.enabled()) {
+      if (LiquidGlass.styled()) {
          int tint = GeekedGfx.blend(0xFF302A50, 0xFF000000 | MenuConfig.accentRgb, this.hover);
          LiquidGlass.bubble(context, x, y, w, 24, tint, alpha, true);
       } else {

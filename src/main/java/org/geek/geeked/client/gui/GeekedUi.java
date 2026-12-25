@@ -14,7 +14,7 @@ final class GeekedUi {
    }
 
    static void chip(DrawContext context, int x, int y, int w, String label, boolean selected) {
-      if(LiquidGlass.enabled())LiquidGlass.bubble(context,x,y,w,14,GlassScreen.accent(),1,selected);
+      if(LiquidGlass.styled())LiquidGlass.bubble(context,x,y,w,14,GlassScreen.accent(),1,selected);
       else GeekedGfx.roundedRect(context, x, y, w, 14.0F, 7.0F, selected ? -10798168 : -14015432);
       Text text = GeekedGfx.small(label);
       float width = GeekedGfx.width(MinecraftClient.getInstance().textRenderer, text);
@@ -22,7 +22,7 @@ final class GeekedUi {
    }
 
    static void chip(DrawContext context, int x, int y, int w, String label, float lit, float flip, float alpha) {
-      if(LiquidGlass.enabled())LiquidGlass.bubble(context,x,y,w,14,GlassScreen.accent(),alpha,lit>.5f);
+      if(LiquidGlass.styled())LiquidGlass.bubble(context,x,y,w,14,GlassScreen.accent(),alpha,lit>.5f);
       else GeekedGfx.roundedRect(context, x, y, w, 14.0F, 7.0F, GeekedGfx.withAlpha(GeekedGfx.blend(-14015432, -10798168, lit), alpha));
       Text text = GeekedGfx.small(label);
       float width = GeekedGfx.width(MinecraftClient.getInstance().textRenderer, text);

@@ -15,7 +15,12 @@ final class Mesh {
    final Part light = new Part();
    final Part flares = new Part();
    float[] radii = new float[128];
+   private static final double[][] WHEELS = new double[97][];
+   private float[] rim = new float[768];
+   private int[] rimColour = new int[256];
    boolean glow;
+   /** The close-up in menus is drawn upside down, so its light has to be turned over as well. */
+   boolean flipped;
    int detail;
 
    final class Part {
@@ -149,6 +154,162 @@ final class Mesh {
          }
       }
       pop();
+   }
+
+   // One soft studio light from above. Normals follow the pose, so a turning piece catches the light.
+   int shade(int c, double nx, double ny, double nz) {
+      double x = pose.m00()*nx + pose.m10()*ny + pose.m20()*nz;
+      double y = pose.m01()*nx + pose.m11()*ny + pose.m21()*nz;
+      double z = pose.m02()*nx + pose.m12()*ny + pose.m22()*nz;
+      double k = 1/Math.max(1e-6, Math.sqrt(x*x + y*y + z*z));
+      x *= k;
+      y *= flipped ? -k : k;
+      z *= flipped ? -k : k;
+      double h = .5 + .5*(.36*x + .80*y + .48*z);
+      int tone = h < .5 ? mix(mix(c,INK,.66),c,h*2) : mix(c,WHITE,(h-.5)*.92);
+      double s = Math.max(0, .24*x + .62*y + .747*z);
+      s *= s; s *= s; s *= s; s *= s;
+      return mix(tone, WHITE, s*s*.9);
+   }
+
+   private void lit(double x, double y, double z, double nx, double ny, double nz, int c) {
+      solid.v(x,y,z,shade(c,nx,ny,nz));
+   }
+
+   /** One flat facet, lit on the side that faces away from the middle of the piece. */
+   void facet(double ax, double ay, double az, double bx, double by, double bz, double cx, double cy, double cz, int c) {
+      double ux = bx-ax, uy = by-ay, uz = bz-az, vx = cx-ax, vy = cy-ay, vz = cz-az;
+      double nx = uy*vz-uz*vy, ny = uz*vx-ux*vz, nz = ux*vy-uy*vx;
+      if (nx*(ax+bx+cx) + ny*(ay+by+cy) + nz*(az+bz+cz) < 0) { nx = -nx; ny = -ny; nz = -nz; }
+      int tone = shade(c,nx,ny,nz);
+      solid.tri(ax,ay,az,tone, bx,by,bz,mix(tone,c,.18), cx,cy,cz,mix(tone,WHITE,.10));
+   }
+
+   /** Cosines and sines of a circle cut into {@code n} steps, kept because the same few are needed every frame. */
+   private static double[] wheel(int n) {
+      double[] w = WHEELS[n];
+      if (w == null) {
+         w = new double[(n+1)*2];
+         for (int i = 0; i <= n; i++) {
+            w[i*2] = Math.cos(TAU*i/n);
+            w[i*2+1] = Math.sin(TAU*i/n);
+         }
+         WHEELS[n] = w;
+      }
+      return w;
+   }
+
+   private void room(int points) {
+      if (rimColour.length >= points) return;
+      rim = new float[points*3];
+      rimColour = new int[points];
+   }
+
+   // Keeps the last slice of a surface, and joins each new point to it.
+   private void weave(int i, int k, int across, double x, double y, double z, int c) {
+      int at = k*3, old = (across+1+k)*3;
+      if (k == 0 && i > 0) {
+         System.arraycopy(rim,0,rim,(across+1)*3,(across+1)*3);
+         System.arraycopy(rimColour,0,rimColour,across+1,across+1);
+      }
+      rim[at] = (float)x; rim[at+1] = (float)y; rim[at+2] = (float)z;
+      rimColour[k] = c;
+      if (i == 0 || k == 0) return;
+      solid.v(rim[old-3],rim[old-2],rim[old-1],rimColour[across+k]);
+      solid.v(rim[old],rim[old+1],rim[old+2],rimColour[across+1+k]);
+      solid.v(x,y,z,c);
+      solid.v(rim[at-3],rim[at-2],rim[at-1],rimColour[k-1]);
+   }
+
+   /** A smooth ring lying flat. {@code w} is half its width and {@code h} half its height. */
+   void torus(double r, double w, double h, int color, int segments, int sides, boolean rainbow, double phase) {
+      room((sides+1)*2);
+      double[] around = wheel(segments), across = wheel(sides);
+      for (int i = 0; i <= segments; i++) {
+         double u = (double)i/segments, ca = around[i*2], sa = around[i*2+1];
+         int c = rainbow ? tint(-1,u+phase) : color;
+         for (int k = 0; k <= sides; k++) {
+            double p = across[k*2], q = across[k*2+1];
+            weave(i,k,sides,(r+w*p)*ca,h*q,(r+w*p)*sa,shade(c,p*h*ca,q*w,p*h*sa));
+         }
+      }
+   }
+
+   void sphere(double r, int c) {
+      // Beads need far fewer faces than a sphere anyone looks at closely.
+      int lon = r < .07 ? 6 : detail == 2 ? 14 : 8, lat = r < .07 ? 4 : detail == 2 ? 9 : 5;
+      double[] around = wheel(lon), down = wheel(lat*2);
+      room((lon+1)*2);
+      for (int i = 0; i <= lat; i++) {
+         double y = down[i*2], s = down[i*2+1];
+         for (int k = 0; k <= lon; k++) {
+            double x = s*around[k*2], z = s*around[k*2+1];
+            weave(i,k,lon,r*x,r*y,r*z,shade(c,x,y,z));
+         }
+      }
+   }
+
+   interface Curve { double at(double t); }
+
+   /** A round tube along a curve that stays close to the XY plane. */
+   void tube(Curve px, Curve py, Curve pz, Curve radius, int from, int to, int segments, int sides) {
+      room((sides+1)*2);
+      double[] across = wheel(sides);
+      for (int i = 0; i <= segments; i++) {
+         double t = (double)i/segments, e = .004;
+         double tx = px.at(t+e)-px.at(t-e), ty = py.at(t+e)-py.at(t-e);
+         double k = 1/Math.max(1e-9, Math.hypot(tx,ty)), nx = ty*k, ny = -tx*k;
+         double x = px.at(t), y = py.at(t), z = pz.at(t), r = radius.at(t);
+         int c = mix(from,to,t);
+         for (int s = 0; s <= sides; s++) {
+            double p = across[s*2], q = across[s*2+1];
+            weave(i,s,sides,x+r*p*nx,y+r*p*ny,z+r*q,shade(c,p*nx,p*ny,q));
+         }
+      }
+   }
+
+   /** A feather: narrow at the root, full in the middle and pointed at the tip, with a raised spine. */
+   void feather(double length, double width, double bend, int root, int tip) {
+      int n = detail == 2 ? 12 : detail == 1 ? 7 : 4;
+      for (int side = -1; side <= 1; side += 2) {
+         for (int face = -1; face <= 1; face += 2) {
+            double x = 0, y = 0, w = 0;
+            int edge = 0, spine = 0;
+            for (int i = 0; i <= n; i++) {
+               double t = (double)i/n, u = bend*length*t*t, v = length*t;
+               double half = width*Math.pow(Math.sin(Math.PI*(.10+.90*Math.pow(t,.86))),.72);
+               if (i == n) half = 0;
+               int c = mix(root,tip,t);
+               int e = mix(shade(c,side*.75,.15,face*.65),WHITE,.16), s = shade(c,side*.18,.1,face);
+               if (i > 0) {
+                  solid.v(x,y,face*w*.30,spine);
+                  solid.v(x+side*w,y,0,edge);
+                  solid.v(u+side*half,v,0,e);
+                  solid.v(u,v,face*half*.30,s);
+               }
+               x = u; y = v; w = half; edge = e; spine = s;
+            }
+         }
+      }
+   }
+
+   /** Light spilling off a ring: brightest at the metal and gone at {@code spread}. */
+   void aura(double r, double spread, int color, double strength, boolean rainbow, double phase) {
+      if (!glow || detail == 0) return;
+      int n = detail == 2 ? 48 : 28;
+      double[] around = wheel(n);
+      for (int i = 0; i < n; i++) {
+         double u = (double)i/n, v = (double)(i+1)/n;
+         double ca = around[i*2], sa = around[i*2+1], cb = around[i*2+2], sb = around[i*2+3];
+         int a = alpha(rainbow ? tint(-1,u+phase) : color,strength), b = alpha(rainbow ? tint(-1,v+phase) : color,strength);
+         for (int s = 0; s < 4; s++) {
+            double away = s < 2 ? (s*2-1)*spread : 0, up = s > 1 ? (s*2-5)*spread*.8 : 0;
+            light.v(ca*r,0,sa*r,a);
+            light.v(cb*r,0,sb*r,b);
+            light.v(cb*(r+away),up,sb*(r+away),b & 0xffffff);
+            light.v(ca*(r+away),up,sa*(r+away),a & 0xffffff);
+         }
+      }
    }
 
    // Store one centre per glow. Expand each into a camera-facing sprite after

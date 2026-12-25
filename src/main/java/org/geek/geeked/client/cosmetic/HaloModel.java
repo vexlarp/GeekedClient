@@ -18,68 +18,73 @@ final class HaloModel {
 
    static void shape(Mesh m, double time, double turn, double wobble) {
       double phase = time*.12;
-      int n = m.detail == 2 ? 56 : m.detail == 1 ? 36 : 20;
       switch (HaloConfig.haloStyle) {
          case 1 -> {
-            // A pair of independently inclined orbits meet at opposing nodes.
-            m.push().yaw(turn).pitch(.23);
-            band(m,1,.046,.048,n,phase);
-            stone(m,1,0,.115,colour(phase));
-            stone(m,1,Math.PI,.115,colour(phase+.5));
-            m.pop();
-            m.push().yaw(-turn*.8).roll(.32);
-            band(m,.82,.039,.037,n,phase+.38);
+            // Two slim rings lean through each other, with a pearl where they cross.
+            for (int i = 0; i < 2; i++) {
+               int side = i*2-1;
+               m.push().yaw(turn*.6).roll(side*(.27+.02*wobble));
+               ring(m,1,.040,.036,phase+i*.42);
+               aura(m,1,.17,.30,phase+i*.42);
+               m.pop();
+            }
+            m.push().yaw(turn*.6);
+            for (int s = -1; s <= 1; s += 2) pearl(m,0,0,s,.088,colour(phase+.2+s*.2));
             m.pop();
          }
          case 2 -> {
-            m.yaw(turn*.55);
-            band(m,1,.073,.085,n,phase);
+            m.yaw(turn*.45);
             crown(m,phase);
          }
          case 3 -> {
-            m.push().yaw(turn).pitch(.06*wobble);
-            band(m,.91,.059,.055,n,phase);
+            // A small sun ring with three planets on one thin tilted path.
+            m.push().yaw(turn*.5).pitch(.05*wobble);
+            ring(m,.80,.050,.042,phase);
+            aura(m,.80,.19,.38,phase);
             m.pop();
-            m.push().pitch(.19).yaw(-turn*1.65);
+            m.push().pitch(.20).roll(.10).yaw(-turn*1.2);
+            ring(m,1.32,.009,.009,phase+.5);
             for (int i = 0; i < 3; i++) {
                double a = i*TAU/3;
                int c = colour(phase+i/3.0);
                if (m.glow && m.detail > 0 && HaloConfig.spin > 0) comet(m,a,c);
-               stone(m,1.32,a,.155,c);
+               m.push().yaw(-a).move(1.32,0,0);
+               m.sphere(.135-.026*i,c);
+               if (i == 1) {
+                  m.push().roll(.45).pitch(.3);
+                  m.torus(.205,.040,.007,mix(c,WHITE,.45),m.detail == 2 ? 24 : 14,4,false,0);
+                  m.pop();
+               }
+               m.bloom(.30,c,.42);
+               m.pop();
             }
             m.pop();
          }
          case 4 -> {
-            m.yaw(turn*.45);
-            band(m,.96,.058,.068,n,phase);
-            // Opposing crests keep a feathered silhouette on either side of the player.
-            for (int side=-1; side<=1; side+=2) {
-               m.push().move(side*.91,0,0).scale(side,1,1);
-               for (int i = 0; i < 3; i++) {
-                  int c = colour(phase+.08*i+(side+1)*.25);
-                  m.push().move(.06*i,-.044*i,0).roll(-.73+i*.28).scale(.135,.82-i*.14,.074);
-                  m.move(0,.82,0);
-                  m.cut(4,0,-1,1,-.28,mix(c,INK,.45),c);
-                  m.cut(4,1,-.28,0,1,c,WHITE);
+            // Four long feathers fan out from each side of the ring.
+            m.yaw(Math.sin(turn*.35)*.35);
+            ring(m,.86,.046,.042,phase);
+            ring(m,.72,.010,.010,phase+.3);
+            aura(m,.86,.20,.40,phase);
+            for (int side = -1; side <= 1; side += 2) {
+               m.push().scale(side,1,1).move(.86,.01,0);
+               for (int i = 3; i >= 0; i--) {
+                  int c = colour(phase+.07*i+(side+1)*.25);
+                  double beat = .045*Math.sin(time*1.7-i*.45);
+                  m.push().move(-.02*i,.03-.022*i,-.03*i).roll(-.50-i*.33-beat);
+                  m.feather(.94-.115*i,.125-.008*i,.22,mix(c,WHITE,.10),mix(c,WHITE,.72));
                   m.pop();
                }
-               m.star(.235,colour(phase));
-               m.bloom(.42,colour(phase),.5);
+               pearl(m,0,0,0,.082,colour(phase+.1));
                m.pop();
             }
-            stone(m,.96,Math.PI*.5,.13,colour(phase+.25));
-            stone(m,.96,-Math.PI*.5,.13,colour(phase+.75));
          }
          default -> {
+            // One polished ring, a hairline inside it and the light it gives off.
             m.yaw(turn).pitch(wobble*.048);
-            band(m,1,.076,.068,n,phase);
-            for (int i = 0; i < 4; i++) {
-               int c = colour(phase+i*.25);
-               m.push().yaw(-i*TAU/4).move(1.09,0,0).yaw(Math.PI/2);
-               m.star(i%2==0 ? .177 : .122,c);
-               m.bloom(.34,c,.54);
-               m.pop();
-            }
+            ring(m,1,.070,.056,phase);
+            ring(m,.825,.011,.011,phase+.25);
+            aura(m,1,.27,.46,phase);
          }
       }
    }
@@ -88,31 +93,46 @@ final class HaloModel {
       return tint(HaloConfig.haloColor, phase);
    }
 
-   private static void band(Mesh m, double r, double w, double h, int n, double phase) {
-      m.ring(r,w,h,colour(phase),n,HaloConfig.haloColor<0,phase);
+   private static void ring(Mesh m, double r, double w, double h, double phase) {
+      int n = m.detail == 2 ? 52 : m.detail == 1 ? 32 : 20;
+      int sides = w < .02 || h < .03 ? 4 : m.detail == 2 ? 8 : 6;
+      m.torus(r,w,h,colour(phase),n,sides,HaloConfig.haloColor<0,phase);
    }
 
-   private static void stone(Mesh m, double r, double a, double height, int c) {
-      m.push().yaw(-a).move(r,0,0).yaw(.65);
-      m.gem(height*.7,height,c);
-      m.bloom(height*2.35,c,.5);
+   private static void aura(Mesh m, double r, double spread, double strength, double phase) {
+      m.aura(r,spread,colour(phase),strength,HaloConfig.haloColor<0,phase);
+   }
+
+   private static void pearl(Mesh m, double x, double y, double z, double r, int c) {
+      m.push().move(x,y,z);
+      m.sphere(r,mix(c,WHITE,.45));
+      m.bloom(r*3,c,.45);
       m.pop();
    }
 
    private static void crown(Mesh m, double phase) {
-      for (int i = 0; i < 8; i++) {
-         int c = colour(phase+i/8.0);
-         double h = i%2 == 0 ? .47 : .28;
-         m.push().yaw(-i*TAU/8);
-         // A folded triangular plate with a bright edge and a raised jewel at each tip.
-         for (int side = -1; side <= 1; side += 2) {
-            int face = side == 1 ? mix(c,INK,.35) : c;
-            m.solid.tri(1.075,.046,0,face, .965,.046,side*.4,face, 1.04,h,0,mix(c,WHITE,.6));
-            m.solid.tri(.965,.046,side*.4,WHITE, 1.04,h,0,WHITE, .986,.046,side*.335,c);
-         }
-         m.push().move(1.044,h,0).yaw(.69);
-         m.gem(.082,.125,mix(c,WHITE,.47));
-         m.bloom(.255,c,.45);
+      ring(m,1,.040,.092,phase);
+      for (int s = -1; s <= 1; s += 2) {
+         m.push().move(0,s*.098,0);
+         ring(m,1,.060,.022,phase+.08);
+         m.pop();
+      }
+      aura(m,1,.20,.32,phase);
+      for (int i = 0; i < 10; i++) {
+         int c = colour(phase+i/10.0);
+         boolean tall = i%2 == 0;
+         double h = tall ? .54 : .33, thick = tall ? .076 : .056;
+         m.push().yaw(-i*TAU/10);
+         // Each point swells, leans out a little and narrows to a pearl.
+         m.tube(t -> 1+.13*t*t, t -> .09+h*t, t -> 0, t -> thick*(1-t)*(1+.5*t)+.012,
+            c, mix(c,WHITE,.5), m.detail == 2 ? 6 : 3, m.detail == 2 ? 7 : 5);
+         m.push().move(1.13,.09+h+.02,0);
+         m.sphere(tall ? .056 : .042,mix(c,WHITE,.6));
+         if (tall) m.bloom(.17,c,.4);
+         m.pop();
+         m.yaw(-TAU/20);
+         m.push().move(1.042,0,0);
+         m.sphere(.040,mix(c,WHITE,.7));
          m.pop();
          m.pop();
       }

@@ -9,6 +9,7 @@ import net.minecraft.client.render.SkyRendering;
 import net.minecraft.world.dimension.DimensionType.Skybox;
 import org.geek.geeked.client.GeekedConfig;
 import org.geek.geeked.client.sky.BlossomSky;
+import org.geek.geeked.client.sky.PaintedSky;
 import org.geek.geeked.client.sky.SkyStyle;
 import org.geek.geeked.client.spotify.SkyLyrics;
 import org.spongepowered.asm.mixin.Mixin;
@@ -38,7 +39,8 @@ public abstract class SkyRenderingMixin {
       MatrixStack matrices, float sunAngle, float moonAngle, float starAngle, MoonPhase moonPhase, float alpha, float starBrightness, CallbackInfo ci
    ) {
       if (GeekedConfig.atmosphere) {
-         BlossomSky.render(matrices, alpha);
+         if (SkyStyle.current() == SkyStyle.BLOSSOM) BlossomSky.render(matrices, alpha);
+         else PaintedSky.render(matrices, SkyStyle.current(), alpha);
          SkyLyrics.render();
          ci.cancel();
       }
@@ -54,5 +56,6 @@ public abstract class SkyRenderingMixin {
    private void geeked$releaseLyrics(CallbackInfo ci) {
       SkyLyrics.close();
       BlossomSky.close();
+      PaintedSky.close();
    }
 }

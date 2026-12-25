@@ -29,7 +29,7 @@ public final class Inspector extends SpecialGuiElementRenderer<Inspector.State> 
    }
 
    public static void add(DrawContext ctx, int x, int y, int w, int h, boolean relic, float yaw, float pitch) {
-      double extent = relic ? (RelicConfig.style == 0 ? 1.65 : 1.46) :
+      double extent = relic ? (RelicConfig.mixed() ? 1.65 : 1.46) :
             (HaloConfig.haloStyle == 4 ? 1.97 : HaloConfig.haloStyle == 3 ? 1.64 : 1.45);
       float scale = (float)(Math.min(w,h) / (extent*2));
       submit(ctx,x,y,w,h,scale,relic,false,yaw,pitch);

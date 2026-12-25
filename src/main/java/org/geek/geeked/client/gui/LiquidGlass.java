@@ -35,6 +35,8 @@ public final class LiquidGlass {
    private LiquidGlass() {}
 
    public static boolean enabled() { return GeekedConfig.theme == 2; }
+   /** Styles that draw their own windows and controls here: Liquid Glass and Outline. */
+   public static boolean styled() { return enabled() || OutlineLook.on(); }
 
    private static RenderPipeline pipeline(String name, int style) {
       return RenderPipelines.register(RenderPipeline.builder(RenderPipelines.POSITION_TEX_COLOR_SNIPPET)
@@ -87,17 +89,27 @@ public final class LiquidGlass {
    }
 
    public static void window(DrawContext ctx, int x, int y, int w, int h, int accent, float alpha, boolean captureScene) {
+      if (OutlineLook.on()) {
+         OutlineLook.window(ctx,x,y,w,h,alpha);
+         return;
+      }
       boolean world = captureScene && !GeekedConfig.streamMode && capture();
       draw(ctx, world ? WORLD : WINDOW, world ? SCENE : GLOW, x,y,w,h,accent,alpha);
    }
 
    public static void bubble(DrawContext ctx, float x, float y, float w, float h, int tint, float alpha, boolean active) {
+      if (OutlineLook.on()) {
+         OutlineLook.control(ctx,x,y,w,h,tint,alpha,active);
+         return;
+      }
       draw(ctx, active ? BUTTON : ROW, GLOW, x,y,w,h,tint,alpha);
    }
 
    /** HUD glass has its own highlights, with no scene copy or full-screen post effect. */
    public static void panel(DrawContext ctx,float x,float y,float w,float h,float radius,int color) {
-      if(enabled()) {
+      if(OutlineLook.on()) {
+         OutlineLook.panel(ctx,x,y,w,h,radius,OutlineLook.accent(),(color>>>24)/255f);
+      }else if(enabled()) {
          draw(ctx,HUD,GLOW,x,y,w,h,org.geek.geeked.client.MenuConfig.accentRgb,(color>>>24)/255f);
       }else GeekedGfx.roundedRect(ctx,x,y,w,h,GeekedConfig.theme==1?2:radius,color);
    }
@@ -122,6 +134,10 @@ public final class LiquidGlass {
    }
 
    static void tile(DrawContext ctx, int x,int y,int w,int h,float hover,float alpha) {
+      if (OutlineLook.on()) {
+         OutlineLook.control(ctx,x,y,w,h,GeekedGfx.blend(0xff918cc8,-1,hover),alpha,false);
+         return;
+      }
       draw(ctx,TILE,GLOW,x,y,w,h,GeekedGfx.blend(0xff918cc8,-1,hover),alpha);
    }
 

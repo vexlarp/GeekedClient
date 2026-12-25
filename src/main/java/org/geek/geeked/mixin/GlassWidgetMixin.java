@@ -3,7 +3,6 @@ package org.geek.geeked.mixin;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.util.Identifier;
-import org.geek.geeked.client.GeekedConfig;
 import org.geek.geeked.client.MenuConfig;
 import org.geek.geeked.client.gui.LiquidGlass;
 import org.spongepowered.asm.mixin.Mixin;
@@ -17,7 +16,7 @@ abstract class GlassWidgetMixin {
    @Inject(method="drawGuiTexture(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/util/Identifier;IIIII)V",
            at=@At("HEAD"),cancellable=true)
    private void geeked$glassWidget(RenderPipeline pipeline, Identifier id,int x,int y,int w,int h,int color,CallbackInfo ci){
-      if(GeekedConfig.theme!=2 || !id.getNamespace().equals("minecraft") || !id.getPath().startsWith("widget/"))return;
+      if(!LiquidGlass.styled() || !id.getNamespace().equals("minecraft") || !id.getPath().startsWith("widget/"))return;
       float alpha=(color>>>24)/255f;
       DrawContext ctx=(DrawContext)(Object)this;
       switch(id.getPath()) {
@@ -28,7 +27,8 @@ abstract class GlassWidgetMixin {
             LiquidGlass.bubble(ctx,x,y,w,h,MenuConfig.accentRgb,alpha,true);
          case "widget/text_field_highlighted" -> {
             LiquidGlass.panel(ctx,x,y,w,h,8,color);
-            org.geek.geeked.client.GeekedGfx.roundedRing(ctx,x,y,w,h,Math.min(15,h*.34f),.7f,0xddffffff,0x779c90ed);
+            if(org.geek.geeked.client.gui.OutlineLook.on())org.geek.geeked.client.gui.OutlineLook.focus(ctx,x,y,w,h);
+            else org.geek.geeked.client.GeekedGfx.roundedRing(ctx,x,y,w,h,Math.min(15,h*.34f),.7f,0xddffffff,0x779c90ed);
          }
          default -> {return;}
       }

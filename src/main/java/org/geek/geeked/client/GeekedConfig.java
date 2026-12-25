@@ -19,6 +19,8 @@ public final class GeekedConfig {
    /** 0 = regular card, 1 = vinyl, 2 = lyrics in the sky, 3 = up close 3D */
    public static volatile int spotifyMode = 0;
    public static boolean atmosphere = false;
+   /** Which SkyStyle the Atmosphere module shows. */
+   public static int sky = 0;
    public static boolean streamMode = false;
    public static boolean streamFullSky = false;
    public static boolean streamOthers = false;
@@ -143,6 +145,7 @@ public final class GeekedConfig {
          lyricOffsetMs = Math.clamp(number(p, "lyricOffsetMs", 0), -750, 750);
          spotifyMode = choice(p, "spotifyMode", spotifyMode, 4);
          atmosphere = flag(p, "atmosphere", atmosphere);
+         sky = choice(p, "sky", 0, org.geek.geeked.client.sky.SkyStyle.values().length);
          streamMode = flag(p, "streamMode", streamMode);
          streamFullSky = flag(p, "streamFullSky", false);
          streamOthers = flag(p, "streamOthers", false);
@@ -197,6 +200,7 @@ public final class GeekedConfig {
       p.setProperty("lyricOffsetMs", Integer.toString(lyricOffsetMs));
       p.setProperty("spotifyMode", Integer.toString(spotifyMode));
       p.setProperty("atmosphere", Boolean.toString(atmosphere));
+      p.setProperty("sky", Integer.toString(sky));
       p.setProperty("streamMode", Boolean.toString(streamMode));
       p.setProperty("streamFullSky", Boolean.toString(streamFullSky));
       p.setProperty("streamOthers", Boolean.toString(streamOthers));

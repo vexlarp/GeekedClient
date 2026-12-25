@@ -57,7 +57,7 @@ public final class SkyLyrics {
 
    public static void render() {
       MinecraftClient client = MinecraftClient.getInstance();
-      if (!GeekedConfig.spotifyHud || GeekedConfig.spotifyMode != 2 || client.options.hudHidden) {
+      if (!GeekedConfig.spotifyHud || GeekedConfig.spotifyMode != 2 || !GeekedConfig.lyrics || client.options.hudHidden) {
          lastFrame = 0;
          return;
       }

@@ -164,7 +164,7 @@ final class ModuleMenu {
 
    private void surface(int x,int y,int w,int h,boolean active,float hover) {
       int accent=GlassScreen.accent();
-      if (LiquidGlass.enabled()) {
+      if (LiquidGlass.styled()) {
          int tint=active ? accent : GeekedGfx.blend(0xFF9690BE,0xFFFFFFFF,hover);
          LiquidGlass.bubble(ctx,x,y,w,h,tint,fade,active);
       } else {
@@ -178,11 +178,11 @@ final class ModuleMenu {
       boolean on=item.on.getAsBoolean();
       item.lit=item.lit<0 ? (on?1:0) : approach(item.lit,on?1:0);
       int tint=GeekedGfx.blend(0xFF424057,0xFF000000|GlassScreen.accent(),item.lit);
-      if (item==selected && !LiquidGlass.enabled()) {
+      if (item==selected && !LiquidGlass.styled()) {
          GeekedGfx.roundedRect(ctx,cx-11.75f,cy-6.75f,23.5f,13.5f,6.75f,color(0x88FFFFFF));
          tint=GeekedGfx.blend(tint,0xFF131125,.32f);
       }
-      if (LiquidGlass.enabled()) LiquidGlass.bubble(ctx,cx-11,cy-6,22,12,tint,fade,true);
+      if (LiquidGlass.styled()) LiquidGlass.bubble(ctx,cx-11,cy-6,22,12,tint,fade,true);
       else GeekedGfx.roundedRect(ctx,cx-11,cy-6,22,12,6,color(tint));
       GeekedGfx.circle(ctx,cx-5+10*item.lit,cy,4.35f,color(-1));
    }
@@ -224,7 +224,7 @@ final class ModuleMenu {
          ctx.fill(0,0,owner.uiWidth,owner.uiHeight,color(0x43050111));
          fade*=.65f+.35f*reveal;
       }
-      if (LiquidGlass.enabled()) {
+      if (LiquidGlass.styled()) {
          GeekedGfx.glowEllipse(ctx,x-36,y-25,w+72,h+50,GlassScreen.accent(),.16f*fade);
          LiquidGlass.window(ctx,x,y,w,h,GlassScreen.accent(),fade,true);
       } else {
@@ -339,12 +339,13 @@ final class ModuleMenu {
          if(ty+rowH<=top||ty>=top+space)continue;
          boolean hot=over(tx,ty,size,rowH);
          item.hover=approach(item.hover,hot?1:0);
-         if (compact && LiquidGlass.enabled()) {
+         if (compact && LiquidGlass.styled()) {
             LiquidGlass.tile(ctx,tx,ty,size,rowH,item.hover,fade);
          } else if (GeekedConfig.theme==1 && selected!=item) {
             ctx.fill(tx,ty,tx+size,ty+rowH,color(GeekedGfx.withAlpha(0x20FFFFFF,item.hover)));
             ctx.fill(tx,ty+rowH,tx+size,ty+rowH+1,color(0x22FFFFFF));
          } else surface(tx,ty,size,rowH,selected==item,item.hover);
+         if (OutlineLook.on() && item.on!=null) OutlineLook.lit(ctx,tx,ty,size,rowH,Math.max(0,item.lit)*fade);
          String name=GeekedLang.t(item.name);
          boolean options=item.settings!=null;
          if(compact) {
@@ -507,7 +508,7 @@ final class ModuleMenu {
          item.lit=item.lit<0?(on?1:0):approach(item.lit,on?1:0);
          text(name,x+2,cy,width-31);
          int tint=GeekedGfx.blend(0xFF474359,0xff000000|GlassScreen.accent(),item.lit);
-         if(LiquidGlass.enabled())LiquidGlass.bubble(ctx,x+width-24,cy-6,22,12,tint,fade,true);
+         if(LiquidGlass.styled())LiquidGlass.bubble(ctx,x+width-24,cy-6,22,12,tint,fade,true);
          else GeekedGfx.roundedRect(ctx,x+width-24,cy-6,22,12,6,color(tint));
          GeekedGfx.circle(ctx,x+width-18+10*item.lit,cy,4.4f,color(-1));
       } else {

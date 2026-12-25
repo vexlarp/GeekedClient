@@ -3,7 +3,6 @@ package org.geek.geeked.client.relic;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.client.gui.screen.Screen;
-import org.geek.geeked.client.GeekedSounds;
 import org.geek.geeked.client.halo.CosmeticScreen;
 
 public class RelicScreen extends CosmeticScreen {
@@ -26,7 +25,6 @@ public class RelicScreen extends CosmeticScreen {
    private void toggle(String name, Supplier<Boolean> get, Consumer<Boolean> set) {
       this.option(name, () -> get.get() ? "On" : "Off", () -> {
          set.accept(!get.get());
-         GeekedSounds.toggle(get.get());
       });
    }
 

@@ -8,7 +8,9 @@ import java.util.Properties;
 import net.fabricmc.loader.api.FabricLoader;
 
 public final class RelicConfig {
-   public static final String[] STYLES = new String[]{"Mixed", "Crystal", "Rune Tablet", "Orb", "Shard", "Dagger", "Moon"};
+   public static final String[] STYLES = new String[]{"Mixed", "Crystal", "Rune Tablet", "Orb", "Shard", "Dagger", "Moon",
+      "Gem", "Cube", "Gyro", "Star", "Heart", "Infinity", "Clean Mix"};
+   private static final int FIRST_CLEAN = 7;
    public static boolean relics = true;
    public static boolean trails = true;
    public static boolean glow = true;
@@ -21,6 +23,15 @@ public final class RelicConfig {
    public static float speed = 1.0F;
    public static float size = 1.0F;
    public static float height = 1.0F;
+
+   /** True for the two styles that show a different relic in every place. */
+   public static boolean mixed() { return style == 0 || style == STYLES.length-1; }
+
+   /** Which relic stands in place {@code i}. */
+   public static int kind(int i) {
+      if (style == 0) return 1 + i%(FIRST_CLEAN-1);
+      return mixed() ? FIRST_CLEAN + i%(STYLES.length-1-FIRST_CLEAN) : style;
+   }
 
    private static Path file() {
       return FabricLoader.getInstance().getConfigDir().resolve("geeked-relics.properties");

@@ -5,6 +5,7 @@ import java.util.List;
 import org.geek.geeked.client.GeekedConfig;
 import org.geek.geeked.client.GeekedLang;
 import org.geek.geeked.client.MenuConfig;
+import org.geek.geeked.client.sky.SkyStyle;
 
 
 public class GeekedModuleScreen extends GlassScreen {
@@ -76,7 +77,11 @@ public class GeekedModuleScreen extends GlassScreen {
          }).toList();
          solidSettings = gradientSettings.stream().filter(row -> !row.name.equals("End colour")).toList();
       } else {
-         this.category("Blossom");
+         this.category("Skies");
+         for (SkyStyle style : SkyStyle.values()) {
+            this.choice(style.title, () -> style, () -> GeekedConfig.sky == style.ordinal(), () -> GeekedConfig.sky = style.ordinal());
+         }
+         this.category("Settings");
          this.slider("Petals",0f,1.5f,()->GeekedConfig.petals,v->GeekedConfig.petals=v);
          this.slider("Moon size",.65f,1.4f,()->GeekedConfig.moonScale,v->GeekedConfig.moonScale=v);
          this.option("Hide clouds", () -> onOff(GeekedConfig.hideClouds), () -> GeekedConfig.hideClouds = !GeekedConfig.hideClouds);
@@ -87,7 +92,12 @@ public class GeekedModuleScreen extends GlassScreen {
 
    @Override
    List<Item> shown() {
-      if (cardSettings == null) return super.shown();
+      if (cardSettings == null) {
+         List<Item> rows = super.shown();
+         // Only Blossom has petals and a moon.
+         return SkyStyle.current() == SkyStyle.BLOSSOM ? rows
+            : rows.stream().filter(row -> !row.name.equals("Petals") && !row.name.equals("Moon size")).toList();
+      }
       if (GeekedConfig.spotifyMode != 3) return cardSettings;
       return GeekedConfig.lyricGradient ? gradientSettings : solidSettings;
    }

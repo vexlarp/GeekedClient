@@ -13,7 +13,6 @@ import org.geek.geeked.client.spotify.SpotifyService;
 
 /** GUI-only preview. Trying an inactive cosmetic never enables it in the world. */
 final class PreviewPane {
-   private static final net.minecraft.util.Identifier BLOSSOM = net.minecraft.util.Identifier.of("geeked", "textures/gui/blossom.png");
    private static final net.minecraft.util.Identifier WORDS = net.minecraft.util.Identifier.of("geeked", "textures/gui/words.png");
    private static final net.minecraft.util.Identifier FADE = net.minecraft.util.Identifier.of("geeked", "textures/gui/words_fade.png");
    private final PlayerPreview avatar=new PlayerPreview();
@@ -61,7 +60,7 @@ final class PreviewPane {
       boolean wing=module.equals("Wings");
       if(lens()||wing){
          String title=wing?(solo?"Full outfit":"Wings only"):(detail?"On player":"Close-up");
-         if(LiquidGlass.enabled())LiquidGlass.bubble(ctx,cx-34,y+5,68,17,accent,alpha,false);
+         if(LiquidGlass.styled())LiquidGlass.bubble(ctx,cx-34,y+5,68,17,accent,alpha,false);
          else GeekedGfx.roundedRect(ctx,cx-34,y+5,68,17,8,GeekedGfx.withAlpha(0x24ffffff,alpha));
          label(ctx,title,cx,y+13,64,white);
          top=y+24;
@@ -81,7 +80,7 @@ final class PreviewPane {
       for(int side=-1;side<=1;side+=2){
          int ax=side<0?x+14:x+w-14;
          boolean hot=Math.abs(mx-ax)<11 && Math.abs(my-cy)<11;
-         if(LiquidGlass.enabled())LiquidGlass.bubble(ctx,ax-10,cy-10,20,20,accent,alpha,hot);
+         if(LiquidGlass.styled())LiquidGlass.bubble(ctx,ax-10,cy-10,20,20,accent,alpha,hot);
          else GeekedGfx.circle(ctx,ax,cy,10,GeekedGfx.withAlpha(hot?0x55ffffff:0x21ffffff,alpha));
          MenuIcons.draw(ctx,side<0?"left":"right",ax,cy,11,alpha);
       }
@@ -112,7 +111,7 @@ final class PreviewPane {
             label(ctx,SpotifyService.lyricStatus(),cx,y+h-18,width,0xffc7c3e1);
             return;
          }
-         ctx.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, BLOSSOM,
+         ctx.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, sky.picture,
             cx-pw/2,cy-ph/2,0,0,pw,ph,320,240,320,240,-1);
          ctx.fillGradient(x,y+h-48,x+w,y+h,0x00000000,0xd5060516);
          if(module.equals("Stream mode")) {

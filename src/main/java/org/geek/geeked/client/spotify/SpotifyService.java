@@ -20,6 +20,7 @@ public final class SpotifyService {
    private static final MediaBackend BACKEND = createBackend();
    private static ScheduledFuture<?> polling;
    private static volatile long nextPoll;
+   private static int failures;
    private static volatile TrackState state;
    private static volatile String message = "Play a song in Spotify";
    private static String lastError = "";
@@ -86,16 +87,19 @@ public final class SpotifyService {
                  ? windows.poll(close, close && GeekedConfig.audioSync) : BACKEND.poll();
          state = poll == null ? null : poll.state();
          message = "Play a song in Spotify";
+         failures = 0;
          if (System.currentTimeMillis() - volumeSetAt > 1500L) {
             volume = poll == null ? -1 : BACKEND.volume();
          }
 
          if (poll != null) {
-            Lyrics.request(poll.state());
+            if (GeekedConfig.lyrics) Lyrics.request(poll.state());
+            else Lyrics.clear();
             if (!close) Artwork.update(poll.state().key(), poll.art(), poll.artUrl());
          }
       } catch (Exception var1) {
          state = null;
+         failures = Math.min(4, failures + 1);
          message = "Can't reach Spotify (see log)";
          if (!String.valueOf(var1.getMessage()).equals(lastError)) {
             lastError = String.valueOf(var1.getMessage());
@@ -105,6 +109,8 @@ public final class SpotifyService {
          // The fast path reads a cached session meter. Artwork and external processes stay off it.
          boolean fast = closeLyrics() && BACKEND instanceof WindowsBackend && state != null;
          long delay = !fast ? 960 : !state.playing() ? 130 : GeekedConfig.audioSync ? 0 : 55;
+         // A helper that keeps failing is tried less and less often, down to every 15 seconds.
+         if (failures > 0 && BACKEND instanceof WindowsBackend) delay = 960L << failures;
          nextPoll = System.nanoTime() + delay * 1_000_000L;
       }
    }

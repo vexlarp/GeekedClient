@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.20.5 (25 December 2026)
+
+### New
+
+- Five new skies in Atmosphere: Nebula, Aurora, Galaxy, Eclipse and Sunset. Blossom is still there and still the default.
+- Six new relics: Gem, Cube, Gyro, Star, Heart and Infinity, plus Clean Mix, which shows them together. The old relics are unchanged.
+- All five halos are remade with smooth, lit shapes: Classic, Double, Crown, Orbit and Seraph.
+- New Outline style in Geeked's settings: dark see-through HUDs and menus with a thin line in your own colour. The other styles are unchanged.
+
+### Fixes
+
+- The Speed HUD now shows how fast you really move. It used to read about half when walking.
+- Golden hearts running out no longer flash the Damage Edge or reset your combo.
+- Pay pop-ups no longer cover the info boxes in the top right corner.
+- Sky fog no longer lights up Blindness and Darkness.
+- Turning Lyrics off now also hides them in the sky and stops looking them up online.
+- If the Windows music helper can't start, Geeked retries less and less often instead of every second.
+- Halo and Relics switches play one sound instead of two.
+
 ## 1.20.1 (25 December 2026)
 
 - The download is much smaller: about 4 MB instead of 13 MB. The katana, karambit and butterfly knife skins are compressed, with the same designs.

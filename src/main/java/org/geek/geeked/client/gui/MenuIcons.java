@@ -5,11 +5,15 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.util.Identifier;
 import org.geek.geeked.client.GeekedGfx;
 
-final class MenuIcons {
+public final class MenuIcons {
    private static final Identifier SHEET = Identifier.of("geeked","textures/gui/menu_icons.png");
    private MenuIcons() {}
 
    static void draw(DrawContext ctx, String name, int cx, int cy, int size, float opacity) {
+      tinted(ctx,name,cx,cy,size,GeekedGfx.withAlpha(-1,opacity));
+   }
+
+   public static void tinted(DrawContext ctx, String name, int cx, int cy, int size, int color) {
       int i = switch (name) {
          case "Player" -> 0;
          case "Game" -> 1;
@@ -44,6 +48,6 @@ final class MenuIcons {
          default -> 27;
       };
       ctx.drawTexture(RenderPipelines.GUI_TEXTURED,SHEET,cx-size/2,cy-size/2,
-         (i%8)*64,(i/8)*64,size,size,64,64,512,256,GeekedGfx.withAlpha(-1,opacity));
+         (i%8)*64,(i/8)*64,size,size,64,64,512,256,color);
    }
 }

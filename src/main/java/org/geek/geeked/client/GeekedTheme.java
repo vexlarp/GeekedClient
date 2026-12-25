@@ -7,8 +7,8 @@ import java.util.Map;
 public final class GeekedTheme {
    public static final int[] ACCENTS = new int[]{-7643914, -12877066, -1292135, -1096636, -14498466};
    // Keep saved numeric theme IDs compatible. The visual selector lists Glass first.
-   public static final String[] THEMES = {"Solid", "Flat", "Liquid Glass"};
-   public static final int[] DISPLAY_ORDER = {2, 0, 1};
+   public static final String[] THEMES = {"Solid", "Flat", "Liquid Glass", "Outline"};
+   public static final int[] DISPLAY_ORDER = {2, 0, 1, 3};
    private static final Map<Long, Integer> CACHE = new HashMap<>();
 
    private GeekedTheme() {

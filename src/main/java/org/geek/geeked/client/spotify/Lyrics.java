@@ -39,6 +39,16 @@ final class Lyrics {
    private Lyrics() {
    }
 
+   /** Lyrics are switched off: drop what is loaded and look nothing up. */
+   static synchronized void clear() {
+      if (key.isEmpty()) return;
+      active = null;
+      key = status = "";
+      lines = new TreeMap<>();
+      words = WordFlow.EMPTY;
+      failed = false;
+   }
+
    static synchronized void request(TrackState track) {
       String wanted = track.key();
       boolean retry = wanted.equals(key) && lines.isEmpty() && failed && System.currentTimeMillis() - failedAt > 20000L;
@@ -163,7 +173,7 @@ final class Lyrics {
    private CompletableFuture<String> get(String url) {
       HttpRequest request = HttpRequest.newBuilder(URI.create(url))
               .timeout(Duration.ofSeconds(10L))
-              .header("User-Agent", "Geeked SpotifyHUD (https://github.com/darkevics/Geeked)")
+              .header("User-Agent", "GeekedClient (Minecraft mod)")
               .build();
       return HTTP.sendAsync(request, BodyHandlers.ofString()).thenApply(response -> {
                  if (response.statusCode() == 429 || response.statusCode() >= 500) netError = true;

@@ -14,8 +14,9 @@ import net.minecraft.util.Arm;
 import net.minecraft.util.Identifier;
 import org.geek.geeked.client.*;
 import org.geek.geeked.client.gui.LiquidGlass;
+import org.geek.geeked.client.gui.OutlineLook;
 
-/** Shared dock for all three themes. All dimensions are in fixed Geeked UI units. */
+/** Shared dock for every theme. All dimensions are in fixed Geeked UI units. */
 public final class SurvivalHud {
    private static final Identifier GLYPHS=Identifier.of("geeked","textures/gui/vitals.png");
    private static final int PANEL=0xf11a1729;
@@ -67,9 +68,9 @@ public final class SurvivalHud {
          if(Math.abs(i-.5f-slot)>.58f)ctx.fill(x,y+3,x+1,y+13,0x27ffffff);
       }
       float x=cx+(slot-4)*21-10;
-      if(LiquidGlass.enabled())LiquidGlass.bubble(ctx,x,y-2,20,20,accent,1,true);
+      if(LiquidGlass.styled())LiquidGlass.bubble(ctx,x,y-2,20,20,accent,1,true);
       else GeekedGfx.roundedRect(ctx,x,y-2,20,20,GeekedConfig.theme==1?2:6,0xff000000|GeekedTheme.button(accent));
-      GeekedGfx.roundedRing(ctx,x,y-2,20,20,LiquidGlass.enabled()?10:GeekedConfig.theme==1?2:6,.7f,0xbfffffff,0x62ffffff);
+      if(!OutlineLook.on())GeekedGfx.roundedRing(ctx,x,y-2,20,20,LiquidGlass.enabled()?10:GeekedConfig.theme==1?2:6,.7f,0xbfffffff,0x62ffffff);
       int side=offhand(p);
       if(!p.getOffHandStack().isEmpty())LiquidGlass.panel(ctx,cx+side*115-12,y-4,24,24,9,PANEL);
       var client=MinecraftClient.getInstance();

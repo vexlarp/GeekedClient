@@ -163,6 +163,11 @@ public final class GeekedGfx {
       RoundQuad.add(context,x,y,w,h,radius,0,color,color);
    }
 
+   /** Exact colours, without the hue shift older purple artwork gets. A stroke of 0 fills the shape. */
+   public static void plainRect(DrawContext context, float x, float y, float w, float h, float radius, float stroke, int color) {
+      RoundQuad.add(context,x,y,w,h,radius,stroke,color,color);
+   }
+
    public static void icon(DrawContext context, Identifier texture, float cx, float cy, float size, int color) {
       float s = guiScale();
       int px = Math.max(1, Math.round(size * s));

@@ -3,7 +3,6 @@ package org.geek.geeked.client.halo;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.client.gui.screen.Screen;
-import org.geek.geeked.client.GeekedSounds;
 
 public class HaloScreen extends CosmeticScreen {
    public HaloScreen(Screen parent) {
@@ -38,7 +37,6 @@ public class HaloScreen extends CosmeticScreen {
    private void toggle(String name, Supplier<Boolean> get, Consumer<Boolean> set) {
       this.option(name, () -> get.get() ? "On" : "Off", () -> {
          set.accept(!get.get());
-         GeekedSounds.toggle(get.get());
       });
    }
 
