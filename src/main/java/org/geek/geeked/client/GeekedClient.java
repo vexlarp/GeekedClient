@@ -36,7 +36,7 @@ public class GeekedClient implements ClientModInitializer {
 
    public void onInitializeClient() {
       GeekedConfig.load();
-      ClientTickEvents.END_CLIENT_TICK.register(org.geek.geeked.client.inspect.InspectAnimations::tick);
+      org.geek.geeked.client.inspect.InspectAnimations.register();
       SpotifyService.setActive(GeekedConfig.spotifyHud);
       Cosmetics.init();
       org.geek.geeked.client.spotify.CloseLyrics.register();
