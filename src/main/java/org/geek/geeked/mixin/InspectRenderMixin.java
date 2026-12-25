@@ -10,6 +10,7 @@ import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.util.Hand;
 import org.geek.geeked.client.GeekedConfig;
 import org.geek.geeked.client.inspect.InspectAnimations;
+import org.geek.geeked.client.inspect.BladeModels;
 import org.geek.geeked.client.inspect.BladeView;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -26,12 +27,13 @@ abstract class InspectRenderMixin {
       if (!GeekedConfig.inspectAnimations || !(entity instanceof ClientPlayerEntity player)
          || player.isUsingSpyglass() || player.isSpectator()) return;
       float frame = InspectAnimations.frame(player, delta);
-      if (hand == Hand.OFF_HAND) {
+      boolean offHand = hand == Hand.OFF_HAND;
+      if (offHand) {
          if (!Float.isNaN(frame)) ci.cancel();
-         return;
+         if (ci.isCancelled() || !BladeModels.replaces(stack)) return;
       }
       if (!stack.isIn(ItemTags.SWORDS)) return;
-      BladeView.render(player, matrices, queue, light, stack, player.age + delta, frame, swing, equip);
+      BladeView.render(player, matrices, queue, light, stack, player.age + delta, frame, equip, offHand);
       ci.cancel();
    }
 }
