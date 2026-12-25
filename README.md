@@ -14,7 +14,7 @@ A client-side Fabric mod for **Minecraft Java 1.21.11**. Customize the HUD, brin
 
 | Menu | What to try |
 | --- | --- |
-| **Game → Atmosphere** | Enable Blossom. Adjust the moon, drifting petals, clouds and fog. |
+| **Game → Atmosphere** | Pick a sky: Blossom, Nebula, Aurora, Galaxy, Eclipse or Sunset. Adjust clouds and fog, plus Blossom’s moon and petals. |
 | **Game → Stream mode** | Set a frame cap and reduce visual effects. The default cap is 120 FPS. A lower Minecraft limit still takes priority. |
 | **Player** | Preview wings and inspection animations, then drag the preview to rotate it. |
 | **HUDs → Media → Spotify HUD** | Enable Lyrics, select **Up close 3D** and choose a solid colour or gradient. |
@@ -46,13 +46,13 @@ Install a Java 21 JDK, set `JAVA_HOME` and run the matching command from the fol
 | Start a development client | `.\gradlew.bat runClient` | `sh gradlew runClient` |
 | Check UI scale and lyric timing | `.\gradlew.bat verifyUiScale verifyLyrics` | `sh gradlew verifyUiScale verifyLyrics` |
 
-Install **`build/libs/GeekedClient-1.20.1.jar`**. The companion `-sources.jar` contains source files for development.
+Install **`build/libs/GeekedClient-1.20.5.jar`**. The companion `-sources.jar` contains source files for development.
 
 ## Code map
 
 - [Menu and scale](src/main/java/org/geek/geeked/client/gui/) handles layout, rendering and pointer input.
 - [Spotify integration](src/main/java/org/geek/geeked/client/spotify/) contains playback adapters, lyric timing and 3D text rendering.
-- [Sky renderer](src/main/java/org/geek/geeked/client/sky/) and [shaders](src/main/resources/assets/geeked/shaders/) control Blossom and visual effects.
+- [Sky renderer](src/main/java/org/geek/geeked/client/sky/) and [shaders](src/main/resources/assets/geeked/shaders/) control the skies and visual effects.
 - [Mixins](src/main/java/org/geek/geeked/mixin/) connect GeekedClient to Minecraft.
 - [Verification](src/verification/java/) contains offline checks. Run them before submitting a change.
 
