@@ -165,7 +165,7 @@ public final class EmoteSlider extends Screen {
       }
 
       String name = this.hovered < 0 ? "Release to cancel" : (Emotes.active() ? Emotes.NAMES[this.hovered] : "Stand still");
-      if(LiquidGlass.enabled())LiquidGlass.panel(context,cx-47,cy+105,94,18,9,0xee131329);
+      if(LiquidGlass.styled())LiquidGlass.panel(context,cx-47,cy+105,94,18,9,0xee131329);
       this.label(context, name, cx, cy + 100.0F + 14.0F);
       context.getMatrices().popMatrix();
    }

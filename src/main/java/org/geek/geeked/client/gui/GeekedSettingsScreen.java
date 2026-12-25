@@ -18,6 +18,9 @@ public class GeekedSettingsScreen extends GlassScreen {
    }
 
    @Override
+   protected boolean wide() { return true; }
+
+   @Override
    protected int rowLimit() { return 5; }
 
    @Override

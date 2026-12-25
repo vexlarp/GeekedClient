@@ -30,6 +30,7 @@ public abstract class GlassScreen extends FixedScreen {
    private static final int MAX_ROWS = 4;
    private static final int RAIL = 92;
    private static final int SLIDER = 96;
+   private static final int CHOICE = 57;
 
    private int sliderW() {
       return this.docked ? 64 : (this.preview() ? Math.min(SLIDER,this.panelWidth()-112) : SLIDER);
@@ -167,7 +168,8 @@ public abstract class GlassScreen extends FixedScreen {
    }
 
    public static int accent() {
-      return MenuConfig.accentRgb == 9133302 ? SkyStyle.current().accent : MenuConfig.accentRgb;
+      if (OutlineLook.on()) return OutlineLook.accent() & 0xffffff;
+      return MenuConfig.accentRgb == 9133302 ? SkyStyle.BLOSSOM.accent : MenuConfig.accentRgb;
    }
 
    protected abstract void save();
@@ -193,12 +195,15 @@ public abstract class GlassScreen extends FixedScreen {
       }
    }
 
+   /** The style row needs room for every choice. */
+   protected boolean wide() { return false; }
+
    private int panelWidth() {
       if (this.docked) {
          return this.dockW;
       }
 
-      return this.preview() ? Math.min(220, this.uiWidth - 124) : Math.min(this.uiWidth - 16, this.rail() > 0 ? 372 : 260);
+      return this.preview() ? Math.min(220, this.uiWidth - 124) : Math.min(this.uiWidth - 16, this.rail() > 0 ? 372 : this.wide() ? 304 : 260);
    }
 
    List<GlassScreen.Item> shown() {
@@ -321,12 +326,12 @@ public abstract class GlassScreen extends FixedScreen {
    }
 
    public void renderBackground(DrawContext context, int mx, int my, float delta) {
-      if (LiquidGlass.enabled() && this.client.world != null) {
+      if (LiquidGlass.styled() && this.client.world != null) {
          context.fillGradient(0,0,this.width,this.height,0x31090420,0x65090420);
          return;
       }
       super.renderBackground(context, mx, my, delta);
-      context.fill(0, 0, this.width, this.height, 1073741824 | SkyStyle.current().zenith);
+      context.fill(0, 0, this.width, this.height, 1073741824 | SkyStyle.BLOSSOM.zenith);
    }
 
    @Override
@@ -349,7 +354,7 @@ public abstract class GlassScreen extends FixedScreen {
          this.menu.render(context, mx, my, delta, alpha, dt);
          return;
       }
-      SkyStyle sky = SkyStyle.current();
+      SkyStyle sky = SkyStyle.BLOSSOM;
       List<GlassScreen.Item> list = this.shown();
       int rows = this.visible();
       int off = this.listOff();
@@ -367,7 +372,7 @@ public abstract class GlassScreen extends FixedScreen {
       context.getMatrices().pushMatrix();
       context.getMatrices().translate(0.0F, 10.0F * (1.0F - in) + 10.0F * out);
       GeekedGfx.glowEllipse(context, x - 40, y - 30, w + 80, h + 60, accent(), 0.18F * alpha);
-      if (LiquidGlass.enabled()) {
+      if (LiquidGlass.styled()) {
          LiquidGlass.window(context, x, y, w, h, accent(), alpha, true);
       } else {
          boolean flat = GeekedConfig.theme==1;
@@ -456,11 +461,11 @@ public abstract class GlassScreen extends FixedScreen {
    }
 
    private static int muted() {
-      return LiquidGlass.enabled() ? 0xFFDDD9EF : -6514771;
+      return LiquidGlass.styled() ? 0xFFDDD9EF : -6514771;
    }
 
    private static void pill(DrawContext ctx, float x, float y, float w, float h, int color, float alpha) {
-      if (LiquidGlass.enabled()) LiquidGlass.bubble(ctx,x,y,w,h,color,alpha,true);
+      if (LiquidGlass.styled()) LiquidGlass.bubble(ctx,x,y,w,h,color,alpha,true);
       else GeekedGfx.roundedRect(ctx,x,y,w,h,GeekedConfig.theme==1 ? 3 : h/2,GeekedGfx.withAlpha(GeekedTheme.button(color),alpha));
    }
 
@@ -479,7 +484,7 @@ public abstract class GlassScreen extends FixedScreen {
          fill = GeekedGfx.blend(fill, 1342177280 | accent(), item.lit);
       }
 
-      if (LiquidGlass.enabled()) {
+      if (LiquidGlass.styled()) {
          int wash = GeekedGfx.blend(0xFF8A83BD, 0xFFF9F7FF, item.hover);
          LiquidGlass.bubble(context,x,2,w,ROW-4,item.selected != null && active ? accent() : wash,alpha,item.selected != null && active);
       } else {
@@ -506,11 +511,11 @@ public abstract class GlassScreen extends FixedScreen {
       if (item.themes || item.layouts) {
          String[] labels = item.themes ? GeekedTheme.THEMES : MenuConfig.LAYOUTS;
          for (int i=0; i<labels.length; i++) {
-            int sx = right - (labels.length - i)*57;
+            int sx = right - (labels.length - i)*CHOICE;
             int id = item.themes ? GeekedTheme.DISPLAY_ORDER[i] : i;
             boolean chosen = (item.themes ? GeekedConfig.theme : MenuConfig.layout) == id;
-            if (chosen) pill(context,sx,cy-8,57,16,0xFF000000 | accent(),alpha);
-            this.centred(context, labels[id], sx+28.5F, cy, chosen ? white : GeekedGfx.withAlpha(0xFFD8D3E8,alpha));
+            if (chosen) pill(context,sx,cy-8,CHOICE,16,0xFF000000 | accent(),alpha);
+            this.centred(context, labels[id], sx+CHOICE*.5F, cy, chosen ? white : GeekedGfx.withAlpha(0xFFD8D3E8,alpha));
          }
       } else if (item.selected != null) {
          if (item.lit > 0.02F) {
@@ -668,10 +673,10 @@ public abstract class GlassScreen extends FixedScreen {
                if (item.themes || item.layouts) {
                   int count = item.themes ? GeekedTheme.THEMES.length : MenuConfig.LAYOUTS.length;
                   int current = item.themes ? GeekedConfig.theme : MenuConfig.layout;
-                  double start = right - count * 57;
+                  double start = right - count * CHOICE;
                   int target = (current + 1) % count;
                   if (mx >= start && mx < right) {
-                     int i = (int)((mx-start)/57);
+                     int i = (int)((mx-start)/CHOICE);
                      target = item.themes ? GeekedTheme.DISPLAY_ORDER[i] : i;
                   }
                   if (target != current) {
