@@ -1,56 +1,38 @@
 package org.geek.geeked.client.wings;
 
-import net.minecraft.client.render.VertexConsumer;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.render.LightmapTextureManager;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderSetup;
 import net.minecraft.client.util.math.MatrixStack.Entry;
+import net.minecraft.util.Identifier;
 import org.geek.geeked.client.GeekedConfig;
 import org.geek.geeked.client.MenuConfig;
+import org.geek.geeked.client.StaticMesh;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import org.joml.Vector4f;
+import org.lwjgl.system.MemoryUtil;
 
 final class WingMesh {
-   private static final int[] BASE=new int[256];
-   private static int[] cachedRamp;
-   private static int cachedRgb;
+   private static final VertexFormat FORMAT = VertexFormat.builder()
+      .add("Position", VertexFormatElement.POSITION).add("Color", VertexFormatElement.COLOR).add("UV0", VertexFormatElement.UV0).build();
+   private static final Identifier SHADER = Identifier.of("geeked", "core/wings");
+   private static final RenderPipeline PIPELINE = RenderPipelines.register(
+      RenderPipeline.builder(RenderPipelines.TRANSFORMS_PROJECTION_FOG_LIGHTING_SNIPPET)
+         .withLocation(Identifier.of("geeked", "pipeline/wings")).withVertexShader(SHADER).withFragmentShader(SHADER)
+         .withSampler("Sampler1").withSampler("Sampler2").withVertexFormat(FORMAT, VertexFormat.DrawMode.TRIANGLES).build());
+   private static final RenderSetup LOOK = RenderSetup.builder(PIPELINE).useLightmap().useOverlay().expectedBufferSize(256).build();
+   /** Only says when to draw: nothing is ever written to it. */
+   static final RenderLayer LAYER = RenderLayer.of("geeked_wings", LOOK);
+   private static final StaticMesh MESH;
    private static final double[][] FEATHERS;
-   /** Mesh density. Was 12 x 12 per feather (about 33k vertices per wing pair per frame); 8 x 8 looks the same at game distances. */
+   /** Mesh density per feather. */
    private static final int RINGS = 8;
    private static final int SIDES = 8;
-   private static final int COUNT;
-   private static final float[] X;
-   private static final float[] Y;
-   private static final float[] Z;
-   private static final float[] WEIGHT;
-   private static final int[] TONE;
-   private static final int[] QUADS;
-   private static final ThreadLocal<float[]> BUFFER;
-
-   private static int mix(int var0, int var1, float var2) {
-      int var3 = 0;
-
-      for (byte var4 = 0; var4 < 24; var4 = (byte)(var4 + 8)) {
-         var3 |= Math.round((var0 >> var4 & 0xFF) * (1.0F - var2) + (var1 >> var4 & 0xFF) * var2) << var4;
-      }
-
-      return var3;
-   }
-
-   static int[] colours() {
-      int rgb = MenuConfig.wingRgb;
-      if(cachedRamp!=null && cachedRgb==rgb) return cachedRamp;
-      int[] out = BASE.clone();
-
-      for (int i = 0; i < out.length; i++) {
-         int c = out[i];
-         out[i] = c & 0xFF000000
-            | (c >> 16 & 0xFF) * (rgb >> 16 & 0xFF) / 255 << 16
-            | (c >> 8 & 0xFF) * (rgb >> 8 & 0xFF) / 255 << 8
-            | (c & 0xFF) * (rgb & 0xFF) / 255;
-      }
-
-      cachedRgb=rgb;
-      return cachedRamp=out;
-   }
 
    private static double smooth(double var0) {
       var0 = Math.clamp(var0, 0.0, 1.0);
@@ -61,62 +43,22 @@ final class WingMesh {
       return (float)Math.sin(var0);
    }
 
-   static void draw(Entry var0, VertexConsumer var1, int var2, int var3, int[] var4, double var5, boolean var7, float var8, float var9, float var10) {
-      float var11 = var7 ? 0.54F : 1.0F;
-      float var12 = var11 * (1.0F - 0.84F * Math.abs(var8));
-      float var13 = (1-GeekedConfig.wingSpread)*.96f + 0.14F + (0.22F + 0.226F * sin(var5)) * var11 + 0.18F * var9;
-      float var14 = 0.018F + 0.104F * sin(var5 + 0.58) * var12 + 0.217F * var8;
-      float var15 = (0.08F + 0.16F * sin(var5 - 0.98)) * var11 + 0.12F * var9;
-      float var16 = 0.073F * sin(var5 - 0.53) * var12 + 0.064F * var8;
-      Matrix4f var17 = new Matrix4f().rotateY(-var13).rotateZ(var14);
-      Matrix4f var18 = new Matrix4f(var17).translate(10.0F, -6.0F, 0.0F).rotateY(-var15).rotateZ(var16).translate(-10.0F, 6.0F, 0.0F);
-      Vector3f var19 = new Vector3f();
-      Vector3f var20 = new Vector3f();
-      float[] var21 = BUFFER.get();
-      int var22 = LightmapTextureManager.getSkyLightCoordinates(var2);
-      var2 = LightmapTextureManager.applyEmission(var2, var22 * 11 / 15);
-
-      for (int var27 = 0; var27 < COUNT; var27++) {
-         var17.transformPosition(X[var27], Y[var27], Z[var27], var19);
-         if (WEIGHT[var27] > 0.0F) {
-            var18.transformPosition(X[var27], Y[var27], Z[var27], var20);
-            var19.lerp(var20, WEIGHT[var27]);
-         }
-
-         float var23 = 1.48F + var10 * var19.x;
-         float var24 = var10 * var19.y;
-         float var25 = var10 * var19.z;
-         if (var23 < 1.35F) {
-            var23 = 0.25F + 1.1F / (1.0F + (1.35F - var23) / 1.1F);
-         }
-
-         int var26 = var27 * 6;
-         var0.getPositionMatrix().transformPosition(var23, var24, var25, var19);
-         var21[var26] = var19.x;
-         var21[var26 + 1] = var19.y;
-         var21[var26 + 2] = var19.z;
-         var0.getPositionMatrix().transformPosition(-var23, var24, var25, var19);
-         var21[var26 + 3] = var19.x;
-         var21[var26 + 4] = var19.y;
-         var21[var26 + 5] = var19.z;
-      }
-
-      var0.transformNormal(0.0F, -1.0F, 0.0F, var20);
-
-      for (int var28 = 0; var28 <= 1; var28++) {
-         int var29 = var28 * 3;
-
-         for (int var30 = 0; var30 < QUADS.length; var30++) {
-            int var31 = QUADS[var30 ^ var29];
-            int var32 = var31 * 6 + var29;
-            var1.vertex(var21[var32], var21[var32 + 1], var21[var32 + 2], var4[TONE[var31]], 0.5F, 0.5F, var3, var2, var20.x, var20.y, var20.z);
-         }
-      }
+   static void draw(Entry entry, int light, int overlay, double flap, boolean flat, float vertical, float speed, float size) {
+      float calm = flat ? 0.54F : 1.0F;
+      float steady = calm * (1.0F - 0.84F * Math.abs(vertical));
+      float back = (1-GeekedConfig.wingSpread)*.96f + 0.14F + (0.22F + 0.226F * sin(flap)) * calm + 0.18F * speed;
+      float lift = 0.018F + 0.104F * sin(flap + 0.58) * steady + 0.217F * vertical;
+      float tipBack = (0.08F + 0.16F * sin(flap - 0.98)) * calm + 0.12F * speed;
+      float tipLift = 0.073F * sin(flap - 0.53) * steady + 0.064F * vertical;
+      light = LightmapTextureManager.applyEmission(light, LightmapTextureManager.getSkyLightCoordinates(light) * 11 / 15);
+      int rgb = MenuConfig.wingRgb;
+      // The shader reads the bend from the row that a position never uses.
+      Matrix4f place = new Matrix4f(entry.getPositionMatrix()).m03(back).m13(lift).m23(tipBack).m33(tipLift);
+      MESH.draw(PIPELINE, LOOK, new Vector4f((rgb >> 16 & 255) / 255F, (rgb >> 8 & 255) / 255F, (rgb & 255) / 255F, size),
+         new Vector3f(light & 0xffff, light >>> 16, (overlay & 15) + (overlay >>> 16 & 15) * 16), place);
    }
 
    static {
-      for(int i=0;i<256;i++) BASE[i]=0xff000000|mix(5662869,16776953,Math.clamp((i-19)/219f,0f,1f));
-
       FEATHERS = new double[][]{
          {7.0, -5.0, 17.0, -5.5, 23.0, -15.0, 1.85, 0.25, 0.35, 0.0},
          {7.0, -4.0, 19.0, -3.0, 25.0, -10.6, 1.94, 0.06, 0.36, 0.0},
@@ -145,14 +87,9 @@ final class WingMesh {
          {0.0, 0.4, 3.0, 2.0, 7.0, 6.25, 1.41, 1.61, 0.68, 2.0},
          {0.0, 0.2, 1.6, 3.0, 4.3, 7.0, 1.38, 1.58, 0.6, 2.0}
       };
-      COUNT = FEATHERS.length * (RINGS + 1) * SIDES;
-      X = new float[COUNT];
-      Y = new float[COUNT];
-      Z = new float[COUNT];
-      WEIGHT = new float[COUNT];
-      TONE = new int[COUNT];
-      QUADS = new int[FEATHERS.length * RINGS * SIDES * 4];
-      BUFFER = ThreadLocal.withInitial(() -> new float[COUNT * 6]);
+      int count = FEATHERS.length * (RINGS + 1) * SIDES;
+      float[] X = new float[count], Y = new float[count], Z = new float[count], WEIGHT = new float[count];
+      int[] TONE = new int[count], QUADS = new int[FEATHERS.length * RINGS * SIDES * 4];
       int var45 = 0;
       int var48 = 0;
 
@@ -205,5 +142,20 @@ final class WingMesh {
             }
          }
       }
+
+      var points = MemoryUtil.memAlloc(count * 2 * FORMAT.getVertexSize());
+      var corners = MemoryUtil.memAlloc(QUADS.length * 6);
+      for (int side = 1; side >= -1; side -= 2) {
+         for (int i = 0; i < count; i++) {
+            points.putFloat(X[i]).putFloat(Y[i]).putFloat(Z[i]).putInt(0xff000000 | TONE[i]).putFloat(WEIGHT[i]).putFloat(side);
+         }
+         // The mirrored wing goes round the other way.
+         for (int i = 0; i < QUADS.length; i += 4) {
+            for (int k : side > 0 ? new int[]{0, 1, 2, 2, 3, 0} : new int[]{3, 2, 1, 1, 0, 3}) {
+               corners.putShort((short) (QUADS[i + k] + (side > 0 ? 0 : count)));
+            }
+         }
+      }
+      MESH = new StaticMesh(points.flip(), corners.flip());
    }
 }

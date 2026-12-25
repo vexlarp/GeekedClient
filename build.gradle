@@ -17,6 +17,8 @@ dependencies {
 }
 
 def addNotices = { task ->
+    // An older stub in src/main/resources would collide with the real licence below.
+    task.exclude 'LICENSE_Geeked'
     task.from('LICENSE') { rename { 'LICENSE_Geeked' } }
     task.from('LICENSES/Poppins-OFL.txt') { into 'META-INF/licenses' }
     task.from('THIRD_PARTY.md') { into 'META-INF' }

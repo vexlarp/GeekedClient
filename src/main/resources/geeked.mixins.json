@@ -13,6 +13,7 @@
     "FontShadowMixin",
     "InspectKeyMixin",
     "InspectRenderMixin",
+    "HeldBladeMixin",
     "SplashOverlayMixin",
     "ProgressScreenAccessor",
     "ConnectScreenAccessor",

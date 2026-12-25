@@ -1,10 +1,13 @@
 package org.geek.geeked.client.inspect;
 
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.registry.tag.ItemTags;
+import net.minecraft.util.ActionResult;
 import org.geek.geeked.client.GeekedConfig;
 
 public final class InspectAnimations {
@@ -17,6 +20,14 @@ public final class InspectAnimations {
    private static InspectSounds sounds;
 
    private InspectAnimations() {
+   }
+
+   public static void register() {
+      ClientTickEvents.END_CLIENT_TICK.register(InspectAnimations::tick);
+      AttackEntityCallback.EVENT.register((player, world, hand, target, hit) -> {
+         if (world.isClient() && player == MinecraftClient.getInstance().player) Motion.struck(player.age);
+         return ActionResult.PASS;
+      });
    }
 
    private static boolean available(MinecraftClient client) {
@@ -63,7 +74,7 @@ public final class InspectAnimations {
       }
    }
 
-   public static void tick(MinecraftClient client) {
+   private static void tick(MinecraftClient client) {
       if (owner == null
          || owner == client.player
             && weapon == GeekedConfig.inspectWeapon
@@ -71,6 +82,7 @@ public final class InspectAnimations {
             && !owner.isUsingItem()
             && !client.options.attackKey.isPressed()
             && !client.options.useKey.isPressed()
+            && !(owner.handSwinging && owner.handSwingTicks == 0)
             && owner.getMainHandStack().isOf(sword)
             && owner.getInventory().getSelectedSlot() == slot
             && !(frame(owner, 0.0F) >= BladeView.duration(weapon))) {
@@ -83,6 +95,8 @@ public final class InspectAnimations {
          owner = null;
          sword = null;
       }
+
+      BladeView.tick(client.player);
    }
 
    static void playSounds(float frame) {

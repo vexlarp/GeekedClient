@@ -266,6 +266,20 @@ public final class CleanHud {
       Payments.render(context, sw, 26);
    }
 
+   /** Called for every frame the game really draws. Twice a second the count becomes the number on screen. */
+   public static void countFrame() {
+      frames++;
+      long now = System.nanoTime();
+      if (now - fpsMark < 500000000L) return;
+      int value = Math.round(frames * 1.0E9F / (now - fpsMark));
+      frames = 0;
+      fpsMark = now;
+      if (value != fps) {
+         fps = value;
+         fpsText = value + " fps";
+      }
+   }
+
    public static void elements(DrawContext context) {
       MinecraftClient client = MinecraftClient.getInstance();
       if (client.player == null) {
@@ -283,17 +297,6 @@ public final class CleanHud {
       int sh = UiScale.height();
       count = 0;
       if (CleanConfig.on("fps")) {
-         frames++;
-         long now = System.nanoTime();
-         if (now - fpsMark >= 500000000L) {
-            int value = Math.round(frames * 1.0E9F / (now - fpsMark));
-            frames = 0;
-            fpsMark = now;
-            if (value != fps) {
-               fps = value;
-               fpsText = value + " fps";
-            }
-         }
          add("fps", FPS, fpsText);
       }
       if (CleanConfig.on("ping")) {

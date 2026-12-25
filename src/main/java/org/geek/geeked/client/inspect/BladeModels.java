@@ -2,68 +2,124 @@ package org.geek.geeked.client.inspect;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.tag.ItemTags;
 import org.geek.geeked.client.GeekedConfig;
+import org.joml.Matrix3f;
 import org.joml.Quaternionf;
 
-/** Local coordinates point along -Y toward the tip. The butterfly pivots are in the plane of the blade. */
+/** Local coordinates point along -Y toward the tip, or toward the ring of the karambit. The edge faces -X. */
 public final class BladeModels {
-   static final BladeMesh KARAMBIT = new KarambitMesh();
-   static final BladeMesh KATANA = new Katana();
-   static final BladeMesh KNIFE = new Butterfly();
-   static final BladeMesh HANDLE = new Handle();
-   private static final float PIN = 8, GRIP = 58;
+   private static final BladeMesh KARAMBIT = new KarambitMesh(), KATANA = new Katana(), KNIFE = new Butterfly(), HANDLE = new Handle();
+   private static final float PIN = 8;
+   // Third person: tip forward, edge down, with the slight dip of a vanilla sword.
+   private static final Quaternionf GRIP = new Quaternionf().setFromNormalized(new Matrix3f(
+      0, .1736F, .9848F,  0, -.9848F, .1736F,  1, 0, 0));
 
    private BladeModels() {}
 
+   /** One rigid piece: the sculpted part, and the simple shape that stands in if its files could not be read. */
    @FunctionalInterface
-   interface PartRenderer {
-      void draw(BladeMesh mesh, float rotation);
+   private interface Piece {
+      void draw(int part, BladeMesh simple, float rotation);
    }
 
-   // Hold the safe handle still. The blade turns about its pin and carries the second hinge with it.
-   static void butterfly(MatrixStack m, float blade, float free, PartRenderer renderer) {
+   /** True when swords in the player's own hands should be drawn as the chosen weapon. */
+   public static boolean replaces(ItemStack stack) {
+      return GeekedConfig.inspectAnimations && stack.isIn(ItemTags.SWORDS);
+   }
+
+   static SculptedModel model() {
+      return GeekedConfig.inspectWeapon == 1 ? SculptedModel.KATANA : SculptedModel.KNIVES;
+   }
+
+   /** The butterfly knife's origin is the pin of the handle being held; the blade turns about it, carrying the other handle. */
+   private static void assemble(MatrixStack m, float blade, float free, Piece piece) {
+      switch (GeekedConfig.inspectWeapon) {
+         case 1 -> piece.draw(0, KATANA, 0);
+         case 2 -> {
+            m.push();
+            piece.draw(SculptedModel.HANDLE, HANDLE, 0);
+            m.multiply(new Quaternionf().rotateZ(blade));
+            m.translate(-PIN, 0, 0);
+            piece.draw(SculptedModel.BLADE, KNIFE, blade);
+            m.translate(-PIN, 0, 0);
+            m.multiply(new Quaternionf().rotateZ(free));
+            piece.draw(SculptedModel.HANDLE, HANDLE, blade + free);
+            piece.draw(SculptedModel.LATCH, null, blade + free);
+            m.pop();
+         }
+         default -> piece.draw(SculptedModel.KARAMBIT, KARAMBIT, 0);
+      }
+   }
+
+   static void submit(MatrixStack m, OrderedRenderCommandQueue queue, ItemStack stack, int light, int outline,
+                      float blade, float free, float age, boolean firstPerson) {
+      SculptedModel model = model();
+      boolean simple = model.missing(stack);
+      assemble(m, blade, free, (part, mesh, rotation) -> {
+         if (!simple) model.submit(part, m, queue, stack, light, outline, firstPerson);
+         else if (mesh != null) mesh.submit(m, queue, BladeFinish.of(stack), rotation, 0, age, stack.hasGlint());
+      });
+   }
+
+   /** Third person: the matrices are at the front of the closed hand, with +Y forward and +Z up the arm. */
+   public static void submitInHand(MatrixStack m, OrderedRenderCommandQueue queue, ItemStack stack, int light, int outline) {
       m.push();
-      m.translate(PIN, -GRIP, 0);
-      renderer.draw(HANDLE, 0);
-      m.multiply(new Quaternionf().rotateZ(blade));
-      m.translate(-PIN, 0, 0);
-      renderer.draw(KNIFE, blade);
-      m.translate(-PIN, 0, 0);
-      m.multiply(new Quaternionf().rotateZ(free));
-      renderer.draw(HANDLE, blade + free);
+      // The middle of the closed hand.
+      m.translate(0, -.125F, .1F);
+      m.multiply(GRIP);
+      // Stouter than life, so that they hold their own beside a blocky arm.
+      switch (GeekedConfig.inspectWeapon) {
+         case 1 -> {
+            m.scale(.0056F, .0036F, .0056F);
+            m.translate(0, 8, 0);
+         }
+         case 2 -> {
+            m.scale(.0044F, .0040F, .0052F);
+            m.translate(2, -62, 0);
+         }
+         default -> {
+            m.scale(.0046F, .0044F, .0054F);
+            // The claw reaches forward and curls down.
+            m.multiply(new Quaternionf().rotateX((float) Math.PI));
+            m.translate(-8, -52, 0);
+         }
+      }
+      submit(m, queue, stack, light, outline, 0, 0, 0, false);
       m.pop();
    }
 
+   /** The menu preview shows diamond when no sword is held. */
    public static void preview(MatrixStack m, VertexConsumerProvider consumers, float angle, float bank) {
       var player = MinecraftClient.getInstance().player;
-      var stack = player == null ? ItemStack.EMPTY : player.getMainHandStack();
-      boolean sword = stack.isIn(ItemTags.SWORDS);
-      var finish = sword ? BladeFinish.of(stack) : BladeFinish.DIAMOND;
-      float age = (System.nanoTime() % 2100000000L) / 50000000f;
-      var out = consumers.getBuffer(BladeMesh.METAL);
-      PartRenderer render = (mesh, rotation) -> mesh.draw(m.peek(), out, finish, angle + rotation,
-         bank, age, sword && stack.hasGlint());
+      var held = player == null ? ItemStack.EMPTY : player.getMainHandStack();
+      var stack = held.isIn(ItemTags.SWORDS) ? held : ItemStack.EMPTY;
       m.push();
       m.multiply(new Quaternionf().rotateY(bank).rotateZ(angle));
       switch (GeekedConfig.inspectWeapon) {
          case 1 -> {
             m.scale(.53F, .53F, .53F);
-            m.translate(-12, 132, 0);
-            render.draw(KATANA, 0);
+            m.translate(-4, 145, 0);
          }
          case 2 -> {
-            m.scale(.90F, .90F, .90F);
-            m.translate(3, 53, 0);
-            butterfly(m, 0, 0, render);
+            m.scale(.86F, .86F, .86F);
+            m.translate(6, -14, 0);
          }
-         default -> {
-            m.translate(22, -78, 0);
-            render.draw(KARAMBIT, 0);
-         }
+         default -> m.translate(26, -76, 0);
       }
+      SculptedModel model = model();
+      boolean simple = model.missing(stack);
+      assemble(m, 0, 0, (part, mesh, rotation) -> {
+         if (!simple) {
+            model.draw(part, m, stack);
+         } else if (mesh != null) {
+            mesh.draw(m.peek(), consumers.getBuffer(BladeMesh.METAL), stack.isEmpty() ? BladeFinish.DIAMOND : BladeFinish.of(stack),
+               angle + rotation, bank, 0, stack.hasGlint());
+         }
+      });
       m.pop();
    }
 
