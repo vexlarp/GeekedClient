@@ -53,7 +53,7 @@ import org.lwjgl.system.MemoryUtil;
  */
 final class SculptedModel {
    static final int KARAMBIT = 0, BLADE = 1, HANDLE = 2, LATCH = 3;
-   private static final int WIDTH = 2048, HEIGHT = 896, LEVELS = 6;
+   private static final int WIDTH = 1024, HEIGHT = 448, LEVELS = 5;
    // The normal travels as two shorts in the overlay slot. Bytes would leave visible steps along a polished blade.
    private static final VertexFormat FORMAT = VertexFormat.builder()
       .add("Position", VertexFormatElement.POSITION).add("Color", VertexFormatElement.COLOR)

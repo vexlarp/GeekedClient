@@ -46,7 +46,7 @@ Install a Java 21 JDK, set `JAVA_HOME` and run the matching command from the fol
 | Start a development client | `.\gradlew.bat runClient` | `sh gradlew runClient` |
 | Check UI scale and lyric timing | `.\gradlew.bat verifyUiScale verifyLyrics` | `sh gradlew verifyUiScale verifyLyrics` |
 
-Install **`build/libs/GeekedClient-1.20.0.jar`**. The companion `-sources.jar` contains source files for development.
+Install **`build/libs/GeekedClient-1.20.1.jar`**. The companion `-sources.jar` contains source files for development.
 
 ## Code map
 

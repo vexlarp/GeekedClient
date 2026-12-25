@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.20.1 (25 December 2026)
+
+- The download is much smaller: about 4 MB instead of 13 MB. The katana, karambit and butterfly knife skins are compressed, with the same designs.
+- The weapon skins now use about a quarter of the graphics memory.
+
 ## 1.20.0 (25 December 2026)
 
 This covers everything since 1.16.0, the last public release.
