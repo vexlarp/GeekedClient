@@ -29,6 +29,17 @@ jobs:
             echo "No mod JAR found in build/libs" >&2
             exit 1
           fi
-          gh release create "$GITHUB_REF_NAME" "$artifact" \
-            --title "GeekedClient $GITHUB_REF_NAME" \
-            --generate-notes
+          # The notes are this version's section of CHANGELOG.md.
+          awk -v version="${GITHUB_REF_NAME#v}" '/^## /{found=($2==version);next} found' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then
+            echo "CHANGELOG.md has no section for $GITHUB_REF_NAME" >&2
+            exit 1
+          fi
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            # Tagging from the website makes the release first, so only the JAR is missing.
+            gh release upload "$GITHUB_REF_NAME" "$artifact"
+          else
+            gh release create "$GITHUB_REF_NAME" "$artifact" \
+              --title "GeekedClient $GITHUB_REF_NAME" \
+              --notes-file notes.md
+          fi
