@@ -50,7 +50,8 @@ public abstract class SliderMixin extends ClickableWidget {
       float h = this.getHeight();
       float knob = x + h / 2.0F + (float)this.geeked$shown * (w - h);
       LiquidGlass.panel(context,x,y,w,h,h*.5f,-870638558);
-      if(LiquidGlass.enabled())LiquidGlass.bubble(context,x,y,knob-x+h/2,h,org.geek.geeked.client.MenuConfig.accentRgb,this.active?1:.4f,true);
+      if(org.geek.geeked.client.gui.OutlineLook.on())org.geek.geeked.client.gui.OutlineLook.fillBar(context,x,y,knob-x+h/2,h,this.active?1:.4f);
+      else if(LiquidGlass.styled())LiquidGlass.bubble(context,x,y,knob-x+h/2,h,org.geek.geeked.client.MenuConfig.accentRgb,this.active?1:.4f,true);
       else GeekedGfx.roundedRect(context, x, y, knob - x + h / 2.0F, h, h / 2.0F, this.active ? -10798168 : -12107688);
       // Darken the thumb as it approaches the label so white letters remain visible.
       float radius = h * 0.36F + 1.5F * this.geeked$hover;

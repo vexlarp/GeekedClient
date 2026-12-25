@@ -25,7 +25,11 @@ public abstract class FogRendererMixin {
       if (GeekedConfig.atmosphere
          && GeekedConfig.purpleFog
          && world.getRegistryKey() == World.OVERWORLD
-         && camera.getSubmersionType() == CameraSubmersionType.NONE) {
+         && camera.getSubmersionType() == CameraSubmersionType.NONE
+         // Blindness and Darkness must stay dark.
+         && !(camera.getFocusedEntity() instanceof net.minecraft.entity.LivingEntity seen
+            && (seen.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.BLINDNESS)
+               || seen.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.DARKNESS)))) {
          int c = SkyStyle.current().horizon;
          ((Vector4f)cir.getReturnValue())
             .lerp(new Vector4f((c >> 16 & 0xFF) / 255.0F, (c >> 8 & 0xFF) / 255.0F, (c & 0xFF) / 255.0F, ((Vector4f)cir.getReturnValue()).w), 0.9F);
