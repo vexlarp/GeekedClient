@@ -16,6 +16,7 @@ import java.util.concurrent.TimeUnit;
 
 final class WindowsBackend implements MediaBackend {
    private final AudioClock clock = new AudioClock();
+   private Path script;
    private Process process;
    private BufferedReader in;
    private BufferedWriter out;
@@ -23,8 +24,10 @@ final class WindowsBackend implements MediaBackend {
 
    private void ensureStarted() throws Exception {
       if (this.process == null || !this.process.isAlive()) {
-         Path script = Files.createTempFile("geeked-smtc", ".ps1");
-         script.toFile().deleteOnExit();
+         if (script == null) {
+            script = Files.createTempFile("geeked-smtc", ".ps1");
+            script.toFile().deleteOnExit();
+         }
 
          try (InputStream source = WindowsBackend.class.getResourceAsStream("/assets/geeked/spotify/smtc.ps1")) {
             Files.copy(source, script, StandardCopyOption.REPLACE_EXISTING);

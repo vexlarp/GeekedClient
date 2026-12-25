@@ -95,6 +95,8 @@ final class SpotifyCard {
 
       if (LiquidGlass.enabled()) {
          LiquidGlass.music(ctx,WIDTH,height(),accent,opacity);
+      } else if (org.geek.geeked.client.gui.OutlineLook.on()) {
+         org.geek.geeked.client.gui.OutlineLook.panel(ctx,0,0,WIDTH,height(),16,accent,opacity);
       } else {
          // The shadow margin belongs only to the non-glass textures.
          sprite(ctx,vinyl() ? DECK : FACE,-8,-8,WIDTH+16,height()+16,GeekedGfx.withAlpha(-1,opacity));
