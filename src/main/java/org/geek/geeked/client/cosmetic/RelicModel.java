@@ -19,14 +19,14 @@ final class RelicModel {
          double beat = time*1.72 + slot + id;
          double y = height(angle, beat, slot, scale);
          int c = tint(RelicConfig.color, i/(double)count + time*.105);
-         int kind = RelicConfig.style == 0 ? 1 + i%(RelicConfig.STYLES.length-1) : RelicConfig.style;
+         int kind = RelicConfig.kind(i);
          if (RelicConfig.trails && RelicConfig.speed > 0 && m.detail > 0) {
             trail(m,r,angle,beat,slot,scale,c);
          }
          m.push().move(Math.cos(angle)*r,y,Math.sin(angle)*r).scale(scale);
          // Flat pieces face outwards. Sway them gently so their relief is visible.
          double facing = Math.PI*.5-angle + .38*Math.sin(beat*.65);
-         m.yaw(kind == 1 || kind == 3 || kind == 4 ? time*.94+slot : facing)
+         m.yaw(kind == 1 || kind == 3 || kind == 4 || kind == 7 || kind == 8 ? time*.94+slot : facing)
             .roll(.14*Math.sin(beat)).pitch(.14*Math.cos(beat));
          model(m,kind,c,beat);
          m.pop();
@@ -101,6 +101,12 @@ final class RelicModel {
             m.pop();
          }
          case 6 -> moon(m,c,pale,trim,beat);
+         case 7 -> gem(m,c);
+         case 8 -> cube(m,c,pale,beat);
+         case 9 -> gyro(m,c,pale,beat);
+         case 10 -> star(m,c);
+         case 11 -> heart(m,c);
+         case 12 -> infinity(m,c);
          default -> {
             // Long prism faces between the two cut ends distinguish this from a shard.
             m.cut(6,0,-1.03,.47,-.28,dark,c);
@@ -196,6 +202,136 @@ final class RelicModel {
          m.pop();
       }
    }
+
+   // A round brilliant: flat table, kite-cut crown and a deep point.
+   private static void gem(Mesh m, int c) {
+      int top = mix(c,WHITE,.30);
+      for (int i=0; i<8; i++) {
+         double a = i*TAU/8, b = a+TAU/16, d = a+TAU/8, e = d+TAU/16;
+         double x = .54*Math.cos(b), z = .54*Math.sin(b), u = .54*Math.cos(e), w = .54*Math.sin(e);
+         double gx = .94*Math.cos(a), gz = .94*Math.sin(a), hx = .94*Math.cos(d), hz = .94*Math.sin(d);
+         double mx = .94*Math.cos(b), mz = .94*Math.sin(b);
+         m.facet(0,.60,0, x,.60,z, u,.60,w, mix(c,WHITE,.55));
+         m.facet(x,.60,z, u,.60,w, hx,.23,hz, top);
+         m.facet(x,.60,z, gx,.23,gz, mx,.23,mz, c);
+         m.facet(x,.60,z, mx,.23,mz, hx,.23,hz, top);
+         int deep = mix(c,INK,i%2 == 0 ? .10 : .30);
+         m.facet(gx,.23,gz, mx,.23,mz, 0,-.92,0, deep);
+         m.facet(mx,.23,mz, hx,.23,hz, 0,-.92,0, mix(deep,WHITE,.20));
+      }
+   }
+
+   // Eight small blocks breathe apart around a bright core.
+   private static void cube(Mesh m, int c, int pale, double beat) {
+      m.push().pitch(.6155).roll(Math.PI/4);
+      double gap = .325+.045*(1+Math.sin(beat*1.1));
+      for (int i=0; i<8; i++) {
+         int sx = (i&1)*2-1, sy = (i&2)-1, sz = (i>>1&2)-1;
+         m.push().move(sx*gap,sy*gap,sz*gap);
+         block(m,.265,i%2 == Integer.bitCount(i>>1)%2 ? c : mix(c,WHITE,.28));
+         m.pop();
+      }
+      m.sphere(.20,pale);
+      m.bloom(.66,pale,.55);
+      m.pop();
+   }
+
+   private static void block(Mesh m, double r, int c) {
+      double in = m.detail == 2 ? r*.80 : r;
+      for (int axis=0; axis<3; axis++) {
+         for (int s=-1; s<=1; s+=2) {
+            face(m,axis,s*r,in,c);
+            if (m.detail < 2) continue;
+            // Bevels towards the next axis catch a thin line of light.
+            for (int t=-1; t<=1; t+=2) bevel(m,axis,s,t,r,in,mix(c,WHITE,.42));
+         }
+      }
+   }
+
+   private static void corner(Mesh m, int axis, double a, double b, double d, int tone) {
+      if (axis == 0) m.solid.v(a,b,d,tone);
+      else if (axis == 1) m.solid.v(d,a,b,tone);
+      else m.solid.v(b,d,a,tone);
+   }
+
+   private static void face(Mesh m, int axis, double at, double in, int c) {
+      int tone = m.shade(c,axis == 0 ? at : 0,axis == 1 ? at : 0,axis == 2 ? at : 0);
+      corner(m,axis,at,-in,-in,tone);
+      corner(m,axis,at,in,-in,tone);
+      corner(m,axis,at,in,in,tone);
+      corner(m,axis,at,-in,in,tone);
+   }
+
+   private static void bevel(Mesh m, int axis, int s, int t, double r, double in, int c) {
+      int next = (axis+1)%3;
+      double nx = axis == 0 ? s : next == 0 ? t : 0, ny = axis == 1 ? s : next == 1 ? t : 0, nz = axis == 2 ? s : next == 2 ? t : 0;
+      int tone = m.shade(c,nx,ny,nz);
+      corner(m,axis,s*r,t*in,-in,tone);
+      corner(m,axis,s*r,t*in,in,tone);
+      corner(m,axis,s*in,t*r,in,tone);
+      corner(m,axis,s*in,t*r,-in,tone);
+   }
+
+   private static void gyro(Mesh m, int c, int pale, double beat) {
+      int n = m.detail == 2 ? 36 : 18, sides = m.detail == 2 ? 8 : 5;
+      m.push().roll(.5).pitch(beat*.45);
+      m.torus(.95,.058,.050,c,n,sides,false,0);
+      m.roll(beat*.62+1.1);
+      m.torus(.72,.050,.044,mix(c,WHITE,.28),n,sides,false,0);
+      m.pitch(beat*.8+.8);
+      m.torus(.50,.042,.038,mix(c,WHITE,.55),n,sides,false,0);
+      m.pop();
+      m.sphere(.215,pale);
+      m.bloom(.62,c,.55);
+   }
+
+   private static void star(Mesh m, int c) {
+      for (int i=0; i<10; i++) {
+         double a = Math.PI/2+i*TAU/10, b = a+TAU/10;
+         double r = i%2 == 0 ? 1.02 : .47, s = i%2 == 0 ? .47 : 1.02;
+         double x = r*Math.cos(a), y = r*Math.sin(a), u = s*Math.cos(b), v = s*Math.sin(b);
+         for (int face=-1; face<=1; face+=2) {
+            // A thin rim keeps the outline crisp around the raised middle.
+            m.facet(0,0,face*.34, .86*x,.86*y,face*.085, .86*u,.86*v,face*.085, c);
+            int rim = m.shade(mix(c,WHITE,.50),x+u,y+v,face*.8);
+            m.solid.v(.86*x,.86*y,face*.085,rim);
+            m.solid.v(.86*u,.86*v,face*.085,rim);
+            m.solid.v(u,v,0,rim);
+            m.solid.v(x,y,0,rim);
+         }
+      }
+   }
+
+   private static double heartX(double a) { double s = Math.sin(a); return .98*Math.signum(s)*Math.pow(Math.abs(s),2.5+.5*Math.cos(a)); }
+   private static double heartY(double a) {
+      return (13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/16.6+.10;
+   }
+
+   private static void heart(Mesh m, int c) {
+      int n = m.detail == 2 ? 36 : 18, rows = m.detail == 2 ? 6 : 3;
+      for (int i=0; i<n; i++) {
+         for (int face=-1; face<=1; face+=2) {
+            for (int k=0; k<rows; k++) {
+               for (int q=0; q<4; q++) {
+                  double a = TAU*(i+(q == 1 || q == 2 ? 1 : 0))/n, up = Math.PI/2*(k+(q > 1 ? 1 : 0))/rows;
+                  double s = Math.cos(up), rise = Math.sin(up), e = .01;
+                  double nx = heartY(a-e)-heartY(a+e), ny = heartX(a+e)-heartX(a-e);
+                  double len = Math.max(1e-6,Math.hypot(nx,ny));
+                  m.solid.v(heartX(a)*s,(heartY(a)-.05)*s+.05,face*.40*rise,
+                     m.shade(c,nx/len*s,ny/len*s,face*(rise+.12)));
+               }
+            }
+         }
+      }
+   }
+
+   private static void infinity(Mesh m, int c) {
+      m.tube(t -> 1.06*Math.cos(TAU*t)/(1+sq(Math.sin(TAU*t))),
+         t -> 1.32*Math.sin(TAU*t)*Math.cos(TAU*t)/(1+sq(Math.sin(TAU*t))),
+         t -> .15*Math.sin(TAU*t), t -> .125+.035*sq(Math.cos(TAU*t)), c, c, m.detail == 2 ? 48 : 26, m.detail == 2 ? 8 : 6);
+   }
+
+   private static double sq(double v) { return v*v; }
 
    private static void moon(Mesh m, int c, int pale, int trim, double beat) {
       m.push().roll(-.36);

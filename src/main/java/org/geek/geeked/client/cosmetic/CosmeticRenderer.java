@@ -132,11 +132,12 @@ public final class CosmeticRenderer {
       advance();
       mesh.clear();
       mesh.detail = 2;
+      mesh.flipped = true;
       mesh.glow = relic ? RelicConfig.glow : HaloConfig.glow;
       mesh.push().scale(1,-1,-1).pitch(pitch).yaw(yaw);
       if (!relic) {
          HaloModel.shape(mesh,time,turn,Math.sin(time*1.35));
-      } else if (RelicConfig.style == 0) {
+      } else if (RelicConfig.mixed()) {
          mesh.scale(1.32/(RelicConfig.radius+.26*RelicConfig.size)).move(0,-.99*RelicConfig.height,0);
          RelicModel.build(mesh,0,time,orbit);
       } else {
